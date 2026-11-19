@@ -49,7 +49,7 @@ public class JiraService extends BaseService {
 	public void evictAffectedVersionsCache() throws Exception {
 	}
 
-	@CacheEvict(allEntries = true, value = {"issue", "issues"})
+	@CacheEvict(allEntries = true, value = "issues")
 	@Scheduled(
 		cron = "${liferay.learn.jira.service.issues.cache.eviction.cron}"
 	)
@@ -123,7 +123,6 @@ public class JiraService extends BaseService {
 		return null;
 	}
 
-	@Cacheable("issue")
 	public JSONObject getIssueJSONObject(String issueKey) throws Exception {
 		try {
 			JSONObject issueJSONObject = new JSONObject(
