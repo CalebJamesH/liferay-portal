@@ -84,10 +84,10 @@ public class ObjectActionKnowledgeArticlePermissionRestController
 			itemsJSONArray.put(guestPermissionJSONObject);
 		}
 
-		boolean approved = false;
-
 		JSONObject objectEntryJSONObject = jsonObject.getJSONObject(
 			"objectEntry");
+
+		boolean approved = false;
 
 		if (objectEntryJSONObject.getInt("status") ==
 				WorkflowConstants.STATUS_APPROVED) {
