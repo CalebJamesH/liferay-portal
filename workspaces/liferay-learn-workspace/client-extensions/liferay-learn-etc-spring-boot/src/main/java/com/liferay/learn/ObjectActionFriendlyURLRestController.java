@@ -51,8 +51,6 @@ public class ObjectActionFriendlyURLRestController extends BaseRestController {
 
 		ObjectInfo objectInfo = _objectInfoMap.get(objectDefinitionName);
 
-		Map<String, JSONArray> batchJSONArrays = new HashMap<>();
-
 		JSONObject objectEntryJSONObject = new JSONObject(
 			get(
 				_getAuthorization(),
@@ -60,11 +58,17 @@ public class ObjectActionFriendlyURLRestController extends BaseRestController {
 					objectInfo.getRESTPath() + StringPool.SLASH +
 						jsonObject.getLong("classPK")
 				).queryParam(
-					"nestedFields", _getNestedFields()
+					"nestedFields",
+					StringUtil.merge(
+						TransformUtil.transform(
+							_objectInfoMap.values(),
+							ObjectInfo::getParentObjectRelationshipName))
 				).queryParam(
 					"nestedFieldsDepth", 2
 				).build(
 				).toUri()));
+
+		Map<String, JSONArray> batchJSONArrays = new HashMap<>();
 
 		_addToBatchJSONArrays(
 			batchJSONArrays, objectDefinitionName, objectEntryJSONObject,
@@ -92,7 +96,6 @@ public class ObjectActionFriendlyURLRestController extends BaseRestController {
 
 		JSONArray batchJSONArray = batchJSONArrays.computeIfAbsent(
 			objectInfo.getRESTPath(), restPath -> new JSONArray());
-
 		String friendlyURLPath = _getFriendlyURLPath(
 			objectEntryJSONObject, parentFriendlyURLPath);
 
@@ -170,13 +173,6 @@ public class ObjectActionFriendlyURLRestController extends BaseRestController {
 		}
 
 		return parentFriendlyURLPath + StringPool.SLASH + urlTitle;
-	}
-
-	private String _getNestedFields() {
-		return StringUtil.merge(
-			TransformUtil.transform(
-				_objectInfoMap.values(),
-				ObjectInfo::getParentObjectRelationshipName));
 	}
 
 	private String _getObjectDefinitionName(JSONObject jsonObject) {
