@@ -43,6 +43,7 @@ import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
 import com.liferay.expando.kernel.service.ExpandoTableLocalService;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.BillingAddress;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Creator;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.ShippingAddress;
@@ -377,6 +378,7 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 		super.testPostOrder();
 
 		_testPostOrderWithBillingAddressAndShippingAddress();
+		_testPostOrderWithCreator();
 		_testPostOrderWithDateCustomField();
 		_testPostOrderWithInvalidCommerceAddressIds();
 		_testPostOrderWithMoreExternalReferenceCodes();
@@ -724,6 +726,9 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 			accountEntry1.getExternalReferenceCode());
 		randomOrder1.setAccountId(accountEntry1.getAccountEntryId());
 
+		randomOrder1.setBillingAddressId(0L);
+		randomOrder1.setShippingAddressId(0L);
+
 		testGetOrdersPage_addOrder(randomOrder1);
 
 		Order randomOrder2 = randomOrder();
@@ -737,6 +742,9 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 		randomOrder2.setAccountExternalReferenceCode(
 			accountEntry2.getExternalReferenceCode());
 		randomOrder2.setAccountId(accountEntry2.getAccountEntryId());
+
+		randomOrder2.setBillingAddressId(0L);
+		randomOrder2.setShippingAddressId(0L);
 
 		testGetOrdersPage_addOrder(randomOrder2);
 
@@ -820,6 +828,9 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 		randomOrder.setAccountExternalReferenceCode(
 			accountEntry.getExternalReferenceCode());
 		randomOrder.setAccountId(accountEntry.getAccountEntryId());
+
+		randomOrder.setBillingAddressId(0L);
+		randomOrder.setShippingAddressId(0L);
 
 		Order order = testGetOrdersPage_addOrder(randomOrder);
 
@@ -1237,6 +1248,34 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 				CommerceOrder.class.getName(), postOrder.getId()));
 	}
 
+	private void _testPostOrderWithCreator() throws Exception {
+		Role role = _roleLocalService.getRole(
+			testCompany.getCompanyId(), RoleConstants.ADMINISTRATOR);
+		User user = UserTestUtil.addUser(testCompany, _PASSWORD);
+
+		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
+
+		OrderResource orderResource = OrderResource.builder(
+		).authentication(
+			user.getEmailAddress(), _PASSWORD
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).parameters(
+			"nestedFields", "creator"
+		).build();
+
+		Order postOrder = orderResource.postOrder(randomOrder());
+
+		Creator creator = postOrder.getCreator();
+
+		Assert.assertEquals(
+			user.getExternalReferenceCode(),
+			creator.getExternalReferenceCode());
+	}
+
 	private void _testPostOrderWithDateCustomField() throws Exception {
 		User adminUser = UserTestUtil.getAdminUser(testGroup.getCompanyId());
 
@@ -1281,11 +1320,13 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 	private void _testPostOrderWithInvalidCommerceAddressIds()
 		throws Exception {
 
-		CommerceAddress commerceAddress1 = _addInvalidCommerceAddress();
-		OrderResource orderResource = _getOrderResource();
 		Order order = randomOrder();
 
+		CommerceAddress commerceAddress1 = _addInvalidCommerceAddress();
+
 		order.setBillingAddressId(commerceAddress1.getCommerceAddressId());
+
+		OrderResource orderResource = _getOrderResource();
 
 		_assertProblemException("NOT_FOUND", order, orderResource::postOrder);
 

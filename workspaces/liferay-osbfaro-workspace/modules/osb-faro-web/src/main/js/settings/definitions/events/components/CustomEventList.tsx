@@ -21,7 +21,7 @@ import HideEventsModal from 'shared/components/modals/HideEventsModal';
 import React, {useState} from 'react';
 import RowActions from 'shared/components/RowActions';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert, removeAlert} from 'shared/util/alerts';
+import {removeAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {
 	BlockCustomEventDefinitions,
@@ -40,10 +40,8 @@ import {LIMIT_REACHED_ALERT_ID} from './constants';
 import {NotificationSubtypes} from 'shared/util/records/Notification';
 import {OrderedMap} from 'immutable';
 import {setUriQueryValues} from 'shared/util/url';
-import {Routes, toRoute} from 'shared/util/router';
 import {Sizes} from 'shared/util/constants';
 import {sub} from 'shared/util/lang';
-import {useCurrentUser} from 'shared/hooks/useCurrentUser';
 import {useModal} from '@clayui/modal';
 import {useMutation, useQuery} from '@apollo/client';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
@@ -51,16 +49,16 @@ import {
 	useSelectionContext,
 	withSelectionProvider,
 } from 'shared/context/selection';
+import {usePageConfig} from 'shared/context/pageConfig';
+import {addAlert} from 'shared/util/alerts';
 
 interface ICustomEventListProps {
 	groupId: string;
-	history: {push: (url: string) => void};
 }
 
-const CustomEventList: React.FC<ICustomEventListProps> = ({
-	groupId,
-	history,
-}) => {
+const CustomEventList: React.FC<ICustomEventListProps> = ({groupId}) => {
+	const config = usePageConfig();
+
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
 	const {delta, orderIOMap, page, query} = useQueryPagination({
@@ -131,7 +129,7 @@ const CustomEventList: React.FC<ICustomEventListProps> = ({
 
 	const notificationResponse = useNotificationsAPI(groupId);
 
-	const currentUser = useCurrentUser();
+	const {currentUser, eventDefinitionsURL} = config;
 
 	const blockModal = useModal();
 	const hideModal = useModal();
@@ -243,7 +241,7 @@ const CustomEventList: React.FC<ICustomEventListProps> = ({
 
 				<CrossPageSelect
 					columns={[
-						eventListColumns.getName({groupId}),
+						eventListColumns.getName(config),
 						eventListColumns.displayName,
 						eventListColumns.description,
 						eventListColumns.hidden,
@@ -413,18 +411,18 @@ const CustomEventList: React.FC<ICustomEventListProps> = ({
 
 									const {field, sortOrder} = orderParams;
 
-									history.push(
+									Liferay.Util.navigate(
 										setUriQueryValues(
 											{
 												field,
 												page: updatedPage,
 												sortOrder,
 											},
-											toRoute(
-												Routes.SETTINGS_DEFINITIONS_EVENTS_CUSTOM,
+											setUriQueryValues(
 												{
-													groupId,
-												}
+													tab: 'custom',
+												},
+												eventDefinitionsURL
 											)
 										)
 									);

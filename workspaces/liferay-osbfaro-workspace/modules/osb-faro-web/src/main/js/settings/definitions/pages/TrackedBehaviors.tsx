@@ -2,24 +2,17 @@ import BasePage from 'settings/components/base-page/BasePage';
 import React from 'react';
 import TrackedBehaviorsList from '../hocs/TrackedBehaviorsList';
 import {getDefinitions} from 'shared/util/breadcrumbs';
-import {useCurrentUser} from 'shared/hooks/useCurrentUser';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 
-interface ITrackedBehaviorsProps {
-	groupId: string;
-}
+export const TrackedBehaviors: React.FC = () => {
+	const config = usePageConfig();
 
-export const TrackedBehaviors: React.FC<ITrackedBehaviorsProps> = ({
-	groupId,
-}) => {
-	const currentUser = useCurrentUser();
-
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {currentUser, ldpEnabled} = config;
 
 	return (
 		<BasePage
 			breadcrumbItems={[
-				getDefinitions({groupId}),
+				getDefinitions(config),
 				{active: true, label: Liferay.Language.get('behaviors')},
 			]}
 			pageDescription={

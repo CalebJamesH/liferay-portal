@@ -7,20 +7,20 @@ import {Attribute} from 'event-analysis/utils/types';
 import {attributeListColumns} from 'shared/util/table-columns';
 import {Column} from 'shared/components/table';
 import {Map, OrderedMap} from 'immutable';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IEventDetailsCardProps {
 	eventAttributes: Attribute[];
 	eventName: string;
-	groupId: string;
 }
 
 const EventDetailsCard: React.FC<IEventDetailsCardProps> = ({
 	eventAttributes,
 	eventName,
-	groupId,
 }) => {
-	const ldpEnabled = useLDPEnabled({groupId});
+	const config = usePageConfig();
+
+	const {ldpEnabled} = config;
 
 	const [codeLines, setCodeLines] = useState([
 		`Analytics.track('${eventName}', {`,
@@ -93,10 +93,7 @@ const EventDetailsCard: React.FC<IEventDetailsCardProps> = ({
 				className="mb-0"
 				columns={
 					[
-						attributeListColumns.getName({
-							channelId: 'channelId',
-							groupId,
-						}),
+						attributeListColumns.getName(config),
 						attributeListColumns.displayName,
 						attributeListColumns.description,
 						attributeListColumns.sampleValue,

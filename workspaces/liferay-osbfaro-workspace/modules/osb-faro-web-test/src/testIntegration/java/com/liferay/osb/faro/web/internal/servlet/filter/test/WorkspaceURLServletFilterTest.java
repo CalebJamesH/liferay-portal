@@ -14,8 +14,6 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.webdav.methods.Method;
-import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -35,7 +33,6 @@ import org.springframework.mock.web.MockHttpServletResponse;
 /**
  * @author Eudaldo Alonso
  */
-@FeatureFlags(featureFlags = @FeatureFlag("LPD-114293"))
 @RunWith(Arquillian.class)
 public class WorkspaceURLServletFilterTest {
 
@@ -54,18 +51,6 @@ public class WorkspaceURLServletFilterTest {
 		LiferayFilter liferayFilter = (LiferayFilter)_filter;
 
 		Assert.assertTrue(
-			liferayFilter.isFilterEnabled(
-				new MockHttpServletRequest(), new MockHttpServletResponse()));
-	}
-
-	@FeatureFlags(
-		featureFlags = @FeatureFlag(enable = false, value = "LPD-114293")
-	)
-	@Test
-	public void testIsFilterEnabledWithoutFeatureFlag() {
-		LiferayFilter liferayFilter = (LiferayFilter)_filter;
-
-		Assert.assertFalse(
 			liferayFilter.isFilterEnabled(
 				new MockHttpServletRequest(), new MockHttpServletResponse()));
 	}
@@ -331,6 +316,25 @@ public class WorkspaceURLServletFilterTest {
 		Assert.assertEquals(
 			"/web/guest/select-account",
 			_getRedirectedURL(null, "/workspace/select-account"));
+	}
+
+	@Test
+	public void testProcessFilterWithPages() throws Exception {
+		Assert.assertEquals(
+			StringBundler.concat(
+				"/web", _group.getFriendlyURL(), "/segment?id=", _ID),
+			_getRedirectedURL(
+				"id=" + _ID,
+				StringBundler.concat(
+					"/workspace/", _group.getGroupId(), "/segment")));
+		Assert.assertEquals(
+			StringBundler.concat(
+				"/web", _group.getFriendlyURL(), "/test?id=", _ID,
+				"&channelId=", _CHANNEL_ID),
+			_getRedirectedURL(
+				StringBundler.concat("id=", _ID, "&channelId=", _CHANNEL_ID),
+				StringBundler.concat(
+					"/workspace/", _group.getGroupId(), "/test")));
 	}
 
 	@Test

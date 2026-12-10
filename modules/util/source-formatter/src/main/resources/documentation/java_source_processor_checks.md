@@ -22,6 +22,7 @@ BrandNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conven
 CapsNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks the correct caps name. |
 ChainingCheck | [Styling](styling_checks.md#styling-checks) | Checks that method chaining can be used when possible. |
 ClassNameIdCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Avoid caching noncompany scoped class name IDs. |
+[CollectionAssertionOrderCheck](check/collection_assertion_order_check.md#collectionassertionordercheck) | [Styling](styling_checks.md#styling-checks) | Checks that an assertion on a whole collection in a test comes after the last statement that uses its elements. |
 [CompanyIterationCheck](check/company_iteration_check.md#companyiterationcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that `CompanyLocalService.forEachCompany` or `CompanyLocalService.forEachCompanyId` is used when iterating over companies. |
 CompatClassImportsCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that classes are imported from `compat` modules, when possible. |
 ComponentAnnotationCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Performs several checks on classes with @Component annotation. |
@@ -264,7 +265,7 @@ NestedIfStatementCheck | [Styling](styling_checks.md#styling-checks) | Finds nes
 NotRequireThisCheck | [Styling](styling_checks.md#styling-checks) | Finds cases of unnecessary use of `this.`. |
 [NullAssertionInIfStatementCheck](check/null_assertion_in_if_statement_check.md#nullassertioninifstatementcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Verifies that null check should always be first in if-statement. |
 NumberSuffixCheck | [Styling](styling_checks.md#styling-checks) | Verifies that uppercase `D`, `F`, or `L` is used when denoting Double/Float/Long. |
-OSGiCommandsCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Perform several checks on `*OSGiCommands` classes. |
+[OSGiCommandsCheck](check/osgi_commands_check.md#osgicommandscheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Performs several checks on Gogo commands and `*OSGiCommands` classes. |
 [OSGiResourceBuilderCheck](check/osgi_resource_builder_check.md#osgiresourcebuildercheck) | [Styling](styling_checks.md#styling-checks) | Avoid using *Resource.builder. |
 [OneStatementPerLineCheck](https://checkstyle.sourceforge.io/checks/coding/onestatementperline.html) | [Styling](styling_checks.md#styling-checks) | Checks that there is only one statement per line. |
 OperatorOperandCheck | [Styling](styling_checks.md#styling-checks) | Verifies that operand do not go over too many lines and make the operator hard to read. |
@@ -309,7 +310,6 @@ ServiceUpdateCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-ch
 ServletResponseUtilSendFileCallCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks illegal call to `ServletResponseUtil.sendFile`. |
 SessionKeysCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks that messages send to `SessionsErrors` or `SessionMessages` follow naming conventions. |
 SetUtilMethodsCheck | [Performance](performance_checks.md#performance-checks) | Finds cases of inefficient SetUtil operations. |
-SizeAssertionOrderCheck | [Styling](styling_checks.md#styling-checks) | Checks that a size assertion in a test comes after the last statement that uses the elements it guards. |
 SizeIsZeroCheck | [Styling](styling_checks.md#styling-checks) | Finds cases of calls like `list.size() == 0` (use `list.isEmpty()` instead). |
 [StaticBlockCheck](check/static_block_check.md#staticblockcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Performs several checks on static blocks. |
 [StaticVariableNameCheck](https://checkstyle.sourceforge.io/checks/naming/staticvariablename.html) | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks that static, non-final variable names conform to a specified pattern. |
@@ -323,6 +323,7 @@ SystemEventCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-chec
 TernaryOperatorCheck | [Styling](styling_checks.md#styling-checks) | Finds use of ternary operator in `java` files (use if statement instead). |
 TestClassCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks that names of test classes follow naming conventions. |
 TestClassDBConnectionCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds cases of incorrect use of database connection. |
+[TestClassGetterSetterCallOrderCheck](check/test_class_getter_setter_call_order_check.md#testclassgettersettercallordercheck) | [Styling](styling_checks.md#styling-checks) | Checks that a variable assigned from a getter call on a `ThemeDisplay` or mock request in a test comes before the setter calls on the same object right above it. |
 TestClassHardcodedPortCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks usages of `PortalUtil.getPortalServerPort()` in test classes. |
 TestClassMissingLiferayUnitTestRuleCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds missing LiferayUnitTestRule. |
 [TestClassStaticInitializerCheck](check/test_class_static_initializer_check.md#testclassstaticinitializercheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that static initializers of Arquillian tests do not call portal test utilities and service methods. |

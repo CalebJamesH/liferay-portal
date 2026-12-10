@@ -1523,6 +1523,100 @@ public class ObjectEntryServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-118757")
+	public void testGetRelatedObjectEntriesWithAccountEntryRestricted()
+		throws Exception {
+
+		ObjectDefinition accountEntryObjectDefinition =
+			_objectDefinitionLocalService.fetchObjectDefinition(
+				TestPropsValues.getCompanyId(),
+				AccountEntry.class.getSimpleName());
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition();
+
+		ObjectRelationship objectRelationship1 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, accountEntryObjectDefinition,
+				objectDefinition);
+
+		_objectDefinitionLocalService.enableAccountEntryRestricted(
+			objectRelationship1);
+
+		ObjectRelationship objectRelationship2 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, _rootObjectDefinition,
+				objectDefinition);
+
+		Tree tree = TreeTestUtil.createObjectEntryTree(
+			"1", _objectDefinitionLocalService, _objectEntryLocalService,
+			_objectFieldLocalService, _objectRelationshipLocalService,
+			_rootObjectDefinition.getObjectDefinitionId());
+
+		Node rootNode = tree.getRootNode();
+
+		ObjectEntry rootObjectEntry = _objectEntryLocalService.getObjectEntry(
+			rootNode.getPrimaryKey());
+
+		ObjectEntry objectEntry = _objectEntryLocalService.addObjectEntry(
+			0, TestPropsValues.getUserId(),
+			objectDefinition.getObjectDefinitionId(),
+			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+			null,
+			HashMapBuilder.<String, Serializable>put(
+				() -> {
+					ObjectField objectField =
+						_objectFieldLocalService.getObjectField(
+							objectRelationship1.getObjectFieldId2());
+
+					return objectField.getName();
+				},
+				() -> {
+					AccountEntry accountEntry =
+						_accountEntryLocalService.addAccountEntry(
+							StringPool.BLANK, TestPropsValues.getUserId(),
+							AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
+							RandomTestUtil.randomString(), null, null, null,
+							null, null,
+							AccountConstants.ACCOUNT_ENTRY_TYPE_BUSINESS,
+							WorkflowConstants.STATUS_APPROVED,
+							ServiceContextTestUtil.getServiceContext());
+
+					_accountEntryUserRelLocalService.addAccountEntryUserRel(
+						accountEntry.getAccountEntryId(), _user.getUserId());
+
+					return accountEntry.getAccountEntryId();
+				}
+			).put(
+				() -> {
+					ObjectField objectField =
+						_objectFieldLocalService.getObjectField(
+							objectRelationship2.getObjectFieldId2());
+
+					return objectField.getName();
+				},
+				rootObjectEntry.getObjectEntryId()
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			Assert.assertEquals(
+				Collections.singletonList(objectEntry),
+				_objectEntryService.getRelatedObjectEntries(
+					ObjectDefinitionConstants.GROUP_ID_DEFAULT,
+					objectRelationship2.getObjectRelationshipId(), null, false,
+					rootObjectEntry.getObjectEntryId(), true, null,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+		}
+
+		_objectRelationshipLocalService.deleteObjectRelationship(
+			objectRelationship1);
+		_objectRelationshipLocalService.deleteObjectRelationship(
+			objectRelationship2);
+	}
+
+	@Test
 	@TestInfo("LPD-83632")
 	public void testHasModelResourcePermission() throws Exception {
 		ObjectEntry objectEntry = null;

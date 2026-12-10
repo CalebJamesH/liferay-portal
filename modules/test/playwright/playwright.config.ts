@@ -27,6 +27,7 @@ import {config as assetTagsAdminWebConfig} from './tests/asset-tags-admin-web/ma
 import {config as audiencesWebConfig} from './tests/audiences-web/main/config';
 import {config as batchPlannerConfig} from './tests/batch-planner/main/config';
 import {config as blogsWebConfig} from './tests/blogs-web/main/config';
+import {config as bookmarksWebConfig} from './tests/bookmarks-web/main/config';
 import {config as calendarWebConfig} from './tests/calendar-web/main/config';
 import {config as captchaWebClientExtensionConfig} from './tests/captcha-web/client-extension/config';
 import {config as captchaWebConfig} from './tests/captcha-web/main/config';
@@ -48,7 +49,8 @@ import {config as commerceAccountWebConfig} from './tests/commerce/commerce-acco
 import {config as commerceCartContentWebConfig} from './tests/commerce/commerce-cart-content-web/main/config';
 import {config as commerceCatalogWebConfig} from './tests/commerce/commerce-catalog-web/main/config';
 import {config as commerceChannelWebConfig} from './tests/commerce/commerce-channel-web/main/config';
-import {config as commerceCheckoutWebClientExtensionConfig} from './tests/commerce/commerce-checkout-web/client-extension/config';
+import {config as commerceCheckoutWebClientExtensionCheckoutStepConfig} from './tests/commerce/commerce-checkout-web/client-extension-checkout-step/config';
+import {config as commerceCheckoutWebClientExtensionShippingEngineConfig} from './tests/commerce/commerce-checkout-web/client-extension-shipping-engine/config';
 import {config as commerceCheckoutWebConfig} from './tests/commerce/commerce-checkout-web/main/config';
 import {config as commerceCurrencyWebConfig} from './tests/commerce/commerce-currency-web/main/config';
 import {config as commerceDiscountContentWebConfig} from './tests/commerce/commerce-discount-content-web/main/config';
@@ -325,6 +327,7 @@ export default defineConfig({
 		audiencesWebConfig,
 		batchPlannerConfig,
 		blogsWebConfig,
+		bookmarksWebConfig,
 		calendarWebConfig,
 		captchaWebClientExtensionConfig,
 		captchaWebConfig,
@@ -346,7 +349,8 @@ export default defineConfig({
 		commerceCartContentWebConfig,
 		commerceCatalogWebConfig,
 		commerceChannelWebConfig,
-		commerceCheckoutWebClientExtensionConfig,
+		commerceCheckoutWebClientExtensionCheckoutStepConfig,
+		commerceCheckoutWebClientExtensionShippingEngineConfig,
 		commerceCheckoutWebConfig,
 		commerceCurrencyWebConfig,
 		commerceDiscountContentWebConfig,

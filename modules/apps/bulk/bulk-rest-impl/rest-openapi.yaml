@@ -8,6 +8,14 @@ components:
                             items:
                                 type: string
                             type: array
+        ApplyDefaultValuesObjectBulkSelectionAction:
+            allOf:
+                -   $ref: "#/components/schemas/BulkAction"
+                -   properties:
+                        overrideAll:
+                            type: boolean
+                        previousDefaultValues:
+                            type: string
         AssetUsage:
             properties:
                 name:
@@ -36,6 +44,7 @@ components:
             discriminator:
                 mapping:
                     AddObjectToProjectBulkSelectionAction: "#/components/schemas/AddObjectToProjectBulkSelectionAction"
+                    ApplyDefaultValuesObjectBulkSelectionAction: "#/components/schemas/ApplyDefaultValuesObjectBulkSelectionAction"
                     AssignStructureDefaultWorkflowBulkSelectionAction: "#/components/schemas/AssignStructureDefaultWorkflowBulkSelectionAction"
                     AssignToObjectBulkSelectionAction: "#/components/schemas/AssignToObjectBulkSelectionAction"
                     CopyObjectBulkSelectionAction: "#/components/schemas/CopyObjectBulkSelectionAction"
@@ -48,6 +57,7 @@ components:
                     EditObjectCategoriesBulkSelectionAction: "#/components/schemas/EditObjectCategoriesBulkSelectionAction"
                     EditObjectTagsBulkSelectionAction: "#/components/schemas/EditObjectTagsBulkSelectionAction"
                     ExpireObjectBulkSelectionAction: "#/components/schemas/ExpireObjectBulkSelectionAction"
+                    GeneratePIMProductVariantsBulkSelectionAction: "#/components/schemas/GeneratePIMProductVariantsBulkSelectionAction"
                     MoveObjectBulkSelectionAction: "#/components/schemas/MoveObjectBulkSelectionAction"
                     PermissionObjectBulkSelectionAction: "#/components/schemas/PermissionObjectBulkSelectionAction"
                     ResetPermissionObjectBulkSelectionAction: "#/components/schemas/ResetPermissionObjectBulkSelectionAction"
@@ -67,6 +77,7 @@ components:
                 type:
                     enum:
                         -   AddObjectToProjectBulkSelectionAction
+                        -   ApplyDefaultValuesObjectBulkSelectionAction
                         -   AssignStructureDefaultWorkflowBulkSelectionAction
                         -   AssignToObjectBulkSelectionAction
                         -   CopyObjectBulkSelectionAction
@@ -78,6 +89,7 @@ components:
                         -   DuplicateObjectBulkSelectionAction
                         -   ExpireObjectBulkSelectionAction
                         -   EditObjectTagsBulkSelectionAction
+                        -   GeneratePIMProductVariantsBulkSelectionAction
                         -   MoveObjectBulkSelectionAction
                         -   PermissionObjectBulkSelectionAction
                         -   ResetPermissionObjectBulkSelectionAction
@@ -221,6 +233,14 @@ components:
         ExpireObjectBulkSelectionAction:
             allOf:
                 -   $ref: "#/components/schemas/BulkAction"
+        GeneratePIMProductVariantsBulkSelectionAction:
+            allOf:
+                -   $ref: "#/components/schemas/BulkAction"
+                -   properties:
+                        objectFieldNames:
+                            items:
+                                type: string
+                            type: array
         GenericError:
             description:
                 https://www.schema.org/GenericError

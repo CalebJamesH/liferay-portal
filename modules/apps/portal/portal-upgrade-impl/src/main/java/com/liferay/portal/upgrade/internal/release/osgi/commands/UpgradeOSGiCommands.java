@@ -9,14 +9,17 @@ import com.liferay.gogo.shell.logging.TeeLoggingUtil;
 import com.liferay.osgi.util.osgi.commands.OSGiCommands;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.util.BundleUtil;
 import com.liferay.portal.kernel.service.ReleaseLocalService;
 import com.liferay.portal.kernel.upgrade.ReleaseManager;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.upgrade.internal.executor.UpgradeExecutor;
 import com.liferay.portal.upgrade.internal.graph.ReleaseGraphManager;
 import com.liferay.portal.upgrade.internal.registry.UpgradeInfo;
+import com.liferay.portal.upgrade.internal.release.UpgradeDescriber;
 import com.liferay.portal.upgrade.internal.release.util.ReleaseManagerUtil;
 
 import java.util.HashSet;
@@ -37,6 +40,7 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"osgi.command.function=check", "osgi.command.function=checkAll",
+		"osgi.command.function=describe", "osgi.command.function=describeAll",
 		"osgi.command.function=execute", "osgi.command.function=executeAll",
 		"osgi.command.function=list", "osgi.command.scope=upgrade"
 	},
@@ -52,6 +56,22 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 	@Descriptor("List pending upgrade processes and their upgrade steps")
 	public String checkAll() {
 		return _releaseManager.getStatusMessage(true);
+	}
+
+	@Descriptor("List pending upgrades as JSON for all or specific modules")
+	public String describe(String... bundleSymbolicNames) {
+		return JSONUtil.toString(
+			_upgradeDescriber.describe(
+				SetUtil.fromArray(bundleSymbolicNames), false));
+	}
+
+	@Descriptor(
+		"List registered upgrade processes as JSON for all or specific modules"
+	)
+	public String describeAll(String... bundleSymbolicNames) {
+		return JSONUtil.toString(
+			_upgradeDescriber.describe(
+				SetUtil.fromArray(bundleSymbolicNames), true));
 	}
 
 	@Descriptor("Execute upgrade for a specific module")
@@ -121,13 +141,23 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 		ReleaseGraphManager releaseGraphManager = new ReleaseGraphManager(
 			upgradeInfos);
 
+		String schemaVersionString = ReleaseManagerUtil.getSchemaVersionString(
+			_releaseLocalService.fetchRelease(bundleSymbolicName));
+
+		List<UpgradeInfo> pathUpgradeInfos =
+			releaseGraphManager.getUpgradeInfos(
+				schemaVersionString, toVersionString);
+
+		if (pathUpgradeInfos.isEmpty()) {
+			return StringBundler.concat(
+				"No upgrade path was found for ", bundleSymbolicName, " from ",
+				schemaVersionString, " to ", toVersionString);
+		}
+
 		TeeLoggingUtil.runWithTeeLogging(
 			() -> _upgradeExecutor.executeUpgradeInfos(
 				BundleUtil.getBundle(_bundleContext, bundleSymbolicName),
-				releaseGraphManager.getUpgradeInfos(
-					ReleaseManagerUtil.getSchemaVersionString(
-						_releaseLocalService.fetchRelease(bundleSymbolicName)),
-					toVersionString)));
+				pathUpgradeInfos));
 
 		return null;
 	}
@@ -311,6 +341,9 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 
 	@Reference
 	private ReleaseManager _releaseManager;
+
+	@Reference
+	private UpgradeDescriber _upgradeDescriber;
 
 	@Reference
 	private UpgradeExecutor _upgradeExecutor;

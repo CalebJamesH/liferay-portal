@@ -614,7 +614,7 @@ public class PredicateExpressionVisitorImpl
 				objectValuePair.getValue(), objectValuePairs,
 				objectValuePair.getKey(),
 				unsafeBiFunction.apply(
-					leftParts.get(leftParts.size() - 1),
+					leftParts.getLast(),
 					ObjectRelationshipUtil.getRelatedObjectDefinition(
 						objectValuePair.getValue(), objectValuePair.getKey())));
 		}
@@ -779,6 +779,17 @@ public class PredicateExpressionVisitorImpl
 				Validator.isNumber(String.valueOf(right))) {
 
 				return GetterUtil.getLong(right);
+			}
+
+			ObjectField objectField = _objectFieldLocalService.fetchObjectField(
+				objectDefinition.getObjectDefinitionId(),
+				entityField.getFilterableName(null));
+
+			if ((objectField != null) &&
+				objectField.compareBusinessType(
+					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
+
+				return -1L;
 			}
 
 			return right;

@@ -6,7 +6,6 @@
 package com.liferay.osb.faro.web.internal.servlet.filter;
 
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -45,15 +44,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = Filter.class
 )
 public class WorkspaceURLServletFilter extends BaseFilter {
-
-	@Override
-	public boolean isFilterEnabled(
-		HttpServletRequest httpServletRequest,
-		HttpServletResponse httpServletResponse) {
-
-		return FeatureFlagManagerUtil.isEnabled(
-			CompanyThreadLocal.getCompanyId(), "LPD-114293");
-	}
 
 	@Override
 	protected Log getLog() {
@@ -268,6 +258,7 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 			"/segment-membership", "/contacts/segments/([^/]+)/membership",
 			"id"),
 		new Rule("/segment", "/contacts/segments/([^/]+)(?:/.*)?", "id"),
+		new Rule("/segment", "/segment"),
 		new Rule("/events", "/event-analysis"),
 		new Rule("/edit-event-analysis", "/event-analysis/create"),
 		new Rule("/edit-event-analysis", "/event-analysis/([^/]+)", "id"),
@@ -378,7 +369,8 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 			"touchpoint", "title"),
 		new Rule("/search-terms", "/sites/search-terms"),
 		new Rule("/tests", "/tests"),
-		new Rule("/test", "/tests/overview/([^/]+)", "id")
+		new Rule("/test", "/tests/overview/([^/]+)", "id"),
+		new Rule("/test", "/test")
 	};
 
 	@Reference

@@ -3,6 +3,7 @@ Bundle-SymbolicName: com.liferay.launch.api
 Bundle-Version: 5.1.0
 Export-Package:\
 	com.liferay.launch.entry.manager,\
+	com.liferay.launch.entry.permission,\
 	com.liferay.launch.set.details,\
 	com.liferay.launch.set.details.provider,\
 	com.liferay.launch.set.permission,\

@@ -28,6 +28,18 @@ public interface CDNConfiguration {
 	)
 	public String apiKey();
 
+	@Meta.AD(
+		deflt = "2000", description = "cdn-coalesce-window-help",
+		name = "coalesce-window", required = false
+	)
+	public long coalesceWindow();
+
+	@Meta.AD(
+		deflt = "false", description = "cdn-emit-cache-tags-help",
+		name = "emit-cache-tags", required = false
+	)
+	public boolean emitCacheTags();
+
 	@Meta.AD(deflt = "false", name = "enabled", required = false)
 	public boolean enabled();
 
@@ -53,5 +65,11 @@ public interface CDNConfiguration {
 		required = false
 	)
 	public String serviceId();
+
+	@Meta.AD(
+		deflt = "true", description = "cdn-soft-purge-help",
+		name = "soft-purge", required = false
+	)
+	public boolean softPurge();
 
 }

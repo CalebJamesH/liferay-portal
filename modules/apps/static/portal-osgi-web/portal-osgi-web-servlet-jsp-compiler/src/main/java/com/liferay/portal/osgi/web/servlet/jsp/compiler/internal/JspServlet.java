@@ -204,8 +204,6 @@ public class JspServlet extends HttpServlet {
 		).put(
 			"compilerTargetVM", "1.8"
 		).put(
-			"development", "false"
-		).put(
 			"keepgenerated", "false"
 		).put(
 			"strictQuoteEscaping", "false"
@@ -684,7 +682,7 @@ public class JspServlet extends HttpServlet {
 
 			List<URL> urls = Collections.list(enumeration);
 
-			return urls.get(urls.size() - 1);
+			return urls.getLast();
 		}
 
 		private final String _contextPath;

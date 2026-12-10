@@ -101,14 +101,14 @@ public class LiferayCommercePIMClient {
 				"?createStrategy=UPSERT&importStrategy=ON_ERROR_CONTINUE"),
 			jsonArray);
 
-		String responseString = _invoke(options, jsonArray);
+		String responseString = _invoke(options, _toLogJSONArray(jsonArray));
 
 		_validateResponse(options.getResponse());
 
 		return _jsonFactory.createJSONObject(responseString);
 	}
 
-	public void putOptionByExternalReferenceCode(
+	public JSONObject putOptionByExternalReferenceCode(
 			String externalReferenceCode, JSONObject jsonObject)
 		throws Exception {
 
@@ -120,9 +120,11 @@ public class LiferayCommercePIMClient {
 				URLCodec.encodeURL(externalReferenceCode)),
 			jsonObject);
 
-		_invoke(options, jsonObject);
+		String responseString = _invoke(options, jsonObject);
 
 		_validateResponse(options.getResponse());
+
+		return _jsonFactory.createJSONObject(responseString);
 	}
 
 	public void putSiteTaxonomyCategoryByExternalReferenceCode(
@@ -229,6 +231,49 @@ public class LiferayCommercePIMClient {
 		}
 
 		return false;
+	}
+
+	private JSONArray _toLogJSONArray(JSONArray jsonArray) {
+		JSONArray logJSONArray = _jsonFactory.createJSONArray();
+
+		for (int i = 0; i < jsonArray.length(); i++) {
+			Object value = jsonArray.get(i);
+
+			if (value instanceof JSONObject) {
+				value = _toLogJSONObject((JSONObject)value);
+			}
+
+			logJSONArray.put(value);
+		}
+
+		return logJSONArray;
+	}
+
+	private JSONObject _toLogJSONObject(JSONObject jsonObject) {
+		JSONObject logJSONObject = _jsonFactory.createJSONObject();
+
+		for (String key : jsonObject.keySet()) {
+			Object value = jsonObject.get(key);
+
+			if (key.equals("attachment") && (value instanceof String)) {
+				String attachment = (String)value;
+
+				if (!attachment.isEmpty()) {
+					value = StringBundler.concat(
+						"<Base64, ", attachment.length(), " characters>");
+				}
+			}
+			else if (value instanceof JSONArray) {
+				value = _toLogJSONArray((JSONArray)value);
+			}
+			else if (value instanceof JSONObject) {
+				value = _toLogJSONObject((JSONObject)value);
+			}
+
+			logJSONObject.put(key, value);
+		}
+
+		return logJSONObject;
 	}
 
 	private Object _toLogValue(String responseString) throws Exception {

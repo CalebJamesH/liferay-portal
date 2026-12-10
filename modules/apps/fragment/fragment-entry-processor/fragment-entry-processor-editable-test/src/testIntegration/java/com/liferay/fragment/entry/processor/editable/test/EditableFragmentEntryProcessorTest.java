@@ -37,14 +37,13 @@ import com.liferay.dynamic.data.mapping.storage.StorageType;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestHelper;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMTemplateTestUtil;
-import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
+import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
 import com.liferay.dynamic.data.mapping.util.DDMFormValuesToFieldsConverter;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.constants.FragmentEntryLinkConstants;
 import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
 import com.liferay.fragment.entry.processor.analytics.AnalyticsAttributesContributor;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
-import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.entry.processor.util.AnalyticsAttributesUtil;
 import com.liferay.fragment.exception.FragmentEntryContentException;
 import com.liferay.fragment.model.FragmentCollection;
@@ -106,11 +105,8 @@ import com.liferay.portal.kernel.repository.LocalRepository;
 import com.liferay.portal.kernel.repository.RepositoryProviderUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.service.ThemeLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -2159,7 +2155,7 @@ public class EditableFragmentEntryProcessorTest {
 			SetUtil.fromArray(ddmStructure.getStructureId()));
 
 		DDMFormValues ddmFormValues = new DDMFormValues(
-			_ddmBeanTranslator.translate(ddmStructure.getDDMForm()));
+			DDMBeanTranslatorUtil.translate(ddmStructure.getDDMForm()));
 
 		ddmFormValues.addAvailableLocale(LocaleUtil.SPAIN);
 		ddmFormValues.addAvailableLocale(LocaleUtil.US);
@@ -3349,9 +3345,6 @@ public class EditableFragmentEntryProcessorTest {
 	private DataDefinitionResource.Factory _dataDefinitionResourceFactory;
 
 	@Inject
-	private DDMBeanTranslator _ddmBeanTranslator;
-
-	@Inject
 	private DDMFormValuesToFieldsConverter _ddmFormValuesToFieldsConverter;
 
 	@Inject
@@ -3375,9 +3368,6 @@ public class EditableFragmentEntryProcessorTest {
 
 	@Inject
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
-
-	@Inject
-	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
 
 	@Inject
 	private FragmentEntryProcessorRegistry _fragmentEntryProcessorRegistry;
@@ -3407,12 +3397,6 @@ public class EditableFragmentEntryProcessorTest {
 		_layoutClassedModelUsageLocalService;
 
 	@Inject
-	private LayoutLocalService _layoutLocalService;
-
-	@Inject
-	private LayoutSetLocalService _layoutSetLocalService;
-
-	@Inject
 	private ObjectActionLocalService _objectActionLocalService;
 
 	@Inject
@@ -3436,8 +3420,5 @@ public class EditableFragmentEntryProcessorTest {
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 	private ServiceContext _serviceContext;
-
-	@Inject
-	private ThemeLocalService _themeLocalService;
 
 }

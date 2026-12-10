@@ -66,6 +66,8 @@ import com.liferay.portal.kernel.sanitizer.Sanitizer;
 import com.liferay.portal.kernel.sanitizer.SanitizerUtil;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
+import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -386,12 +388,19 @@ public class CalendarBookingLocalServiceImpl
 			}
 		}
 
+		Indexer<CalendarBooking> indexer =
+			IndexerRegistryUtil.nullSafeGetIndexer(CalendarBooking.class);
+
 		for (CalendarBooking recurringCalendarBooking :
 				recurringCalendarBookings) {
 
 			// Calendar booking
 
 			calendarBookingPersistence.remove(recurringCalendarBooking);
+
+			if (!recurringCalendarBooking.equals(calendarBooking)) {
+				indexer.delete(recurringCalendarBooking);
+			}
 
 			// Resources
 
@@ -529,7 +538,8 @@ public class CalendarBookingLocalServiceImpl
 				for (CalendarBooking recurringCalendarBooking :
 						recurringCalendarBookings) {
 
-					deleteCalendarBooking(recurringCalendarBooking, false);
+					calendarBookingLocalService.deleteCalendarBooking(
+						recurringCalendarBooking, false);
 				}
 			}
 
@@ -2251,22 +2261,14 @@ public class CalendarBookingLocalServiceImpl
 			return htmlEntry;
 		}
 
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _htmlTagWithOnAttributePattern.matcher(htmlEntry);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb,
-				matcher.group(
-				).replaceAll(
-					_onAttributePattern.pattern(), ""
-				));
-		}
+		String string = matcher.replaceAll(
+			matchResult -> {
+				String group = matchResult.group();
 
-		matcher.appendTail(sb);
-
-		String string = sb.toString();
+				return group.replaceAll(_onAttributePattern.pattern(), "");
+			});
 
 		return string.replaceAll(
 			_alertPattern.pattern(), ""

@@ -18,7 +18,6 @@ import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchCo
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapperImpl;
 import com.liferay.portal.search.opensearch2.internal.connection.IndexName;
 import com.liferay.portal.search.opensearch2.internal.document.SingleFieldFixture;
-import com.liferay.portal.search.opensearch2.internal.index.util.IndexFactoryCompanyIdRegistryUtil;
 import com.liferay.portal.search.opensearch2.internal.query.QueryFactories;
 import com.liferay.portal.search.opensearch2.internal.util.ResourceUtil;
 import com.liferay.portal.search.spi.index.configuration.contributor.CompanyIndexMappingsContributor;
@@ -51,6 +50,7 @@ import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch._types.mapping.DynamicTemplate;
 import org.opensearch.client.opensearch._types.mapping.Property;
 import org.opensearch.client.opensearch._types.mapping.TypeMapping;
+import org.opensearch.client.opensearch.indices.DeleteIndexRequest;
 import org.opensearch.client.opensearch.indices.GetIndexResponse;
 import org.opensearch.client.opensearch.indices.GetMappingRequest;
 import org.opensearch.client.opensearch.indices.GetMappingResponse;
@@ -81,12 +81,6 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 
 	@Before
 	public void setUp() throws Exception {
-		for (long companyId :
-				IndexFactoryCompanyIdRegistryUtil.getCompanyIds()) {
-
-			IndexFactoryCompanyIdRegistryUtil.unregisterCompanyId(companyId);
-		}
-
 		_indexFactoryFixture = new IndexFactoryFixture(
 			testName.getMethodName(), openSearchConnectionManager);
 
@@ -350,7 +344,10 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 	public void testContributeMappingsAfterFailedLatePut() throws Exception {
 		long companyId = RandomTestUtil.randomLong();
 
-		IndexFactoryCompanyIdRegistryUtil.registerCompanyId(companyId);
+		CompanyIndexHelper companyIndexHelper =
+			_indexFactoryFixture.getCompanyIndexHelper();
+
+		companyIndexHelper.registerCompanyId(companyId);
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				CompanyIndexHelper.class.getName(), LoggerTestUtil.ERROR)) {
@@ -379,11 +376,6 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 
 			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
-			CompanyIndexHelper companyIndexHelper =
-				_indexFactoryFixture.getCompanyIndexHelper();
-
 			Assert.assertEquals(
 				StringBundler.concat(
 					"Unable to put mappings for index ",
@@ -396,9 +388,11 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 			String message = throwable.getMessage();
 
 			Assert.assertTrue(message.contains("index_not_found_exception"));
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 
-		IndexFactoryCompanyIdRegistryUtil.unregisterCompanyId(companyId);
+		companyIndexHelper.unregisterCompanyId(companyId);
 
 		initializeIndex();
 
@@ -566,6 +560,91 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 		_assertIndexSettings(1, 1);
 
 		assertType("additionalKeyword", "keyword");
+	}
+
+	@FeatureFlag("LPD-7822")
+	@Test
+	public void testInitializeIndexAfterIndexExistsAsAlias() throws Exception {
+		OpenSearchClient openSearchClient =
+			openSearchConnectionManager.getOpenSearchClient();
+
+		OpenSearchIndicesClient openSearchIndicesClient =
+			openSearchClient.indices();
+
+		String indexName = _indexFactoryFixture.getIndexName() + "-next";
+
+		CompanyIndexHelper companyIndexHelper =
+			_indexFactoryFixture.getCompanyIndexHelper();
+
+		companyIndexHelper.createIndex(
+			RandomTestUtil.randomLong(), indexName, openSearchIndicesClient);
+
+		try {
+			openSearchIndicesClient.updateAliases(
+				UpdateAliasesRequest.of(
+					updateAliasesRequest -> updateAliasesRequest.actions(
+						Action.of(
+							action -> action.add(
+								addAction -> addAction.alias(
+									_indexFactoryFixture.getIndexName()
+								).index(
+									indexName
+								))))));
+
+			_serviceRegistrations.add(
+				_bundleContext.registerService(
+					CompanyIndexMappingsContributor.class,
+					new CompanyIndexMappingsContributor() {
+
+						@Override
+						public String contributeMappings() {
+							return _getAdditionalTypeMappings();
+						}
+
+					},
+					null));
+
+			initializeIndex();
+
+			GetMappingResponse getMappingResponse =
+				openSearchIndicesClient.getMapping(
+					GetMappingRequest.of(
+						getMappingRequest -> getMappingRequest.index(
+							indexName)));
+
+			Map<String, IndexMappingRecord> result =
+				getMappingResponse.result();
+
+			IndexMappingRecord indexMappingRecord = result.get(indexName);
+
+			TypeMapping typeMapping = indexMappingRecord.mappings();
+
+			List<Map<String, DynamicTemplate>> dynamicTemplatesList =
+				typeMapping.dynamicTemplates();
+
+			Map<String, DynamicTemplate> firstDynamicTemplateMap =
+				dynamicTemplatesList.get(0);
+
+			Assert.assertTrue(
+				firstDynamicTemplateMap.containsKey(
+					"template_additional_mapping"));
+
+			Map<String, DynamicTemplate> lastDynamicTemplateMap =
+				dynamicTemplatesList.getLast();
+
+			Assert.assertTrue(lastDynamicTemplateMap.containsKey("template_"));
+
+			FieldMappingAssert.assertType(
+				"keyword", "additionalKeyword", indexName,
+				openSearchIndicesClient);
+			FieldMappingAssert.assertType(
+				"text", "additionalText", indexName, openSearchIndicesClient);
+		}
+		finally {
+			openSearchIndicesClient.delete(
+				DeleteIndexRequest.of(
+					deleteIndexRequest -> deleteIndexRequest.index(indexName)));
+		}
 	}
 
 	@Test

@@ -171,8 +171,8 @@ public class ListUtil {
 		int count = countSupplier.get();
 		int delta = end - start;
 
-		int pageCount = (count / delta) + (((count % delta) == 0) ? 0 : 1);
-		int pageIndex = (int)Math.ceil((double)start / delta);
+		int pageCount = Math.ceilDiv(count, delta);
+		int pageIndex = Math.ceilDiv(start, delta);
 
 		int pageSize = end - start;
 
@@ -642,6 +642,38 @@ public class ListUtil {
 
 			if (attribute != null) {
 				sb.append(attribute);
+			}
+
+			if ((i + 1) == list.size()) {
+				continue;
+			}
+
+			sb.append(delimiter);
+		}
+
+		return sb.toString();
+	}
+
+	public static <T> String toString(
+		List<? extends T> list, Function<T, ?> function) {
+
+		return toString(list, function, StringPool.COMMA);
+	}
+
+	public static <T> String toString(
+		List<? extends T> list, Function<T, ?> function, String delimiter) {
+
+		if (isEmpty(list)) {
+			return StringPool.BLANK;
+		}
+
+		StringBundler sb = new StringBundler((2 * list.size()) - 1);
+
+		for (int i = 0; i < list.size(); i++) {
+			Object value = function.apply(list.get(i));
+
+			if (value != null) {
+				sb.append(value);
 			}
 
 			if ((i + 1) == list.size()) {

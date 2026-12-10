@@ -315,7 +315,7 @@ public class DisplayPageLayoutTypeControllerTest {
 	}
 
 	@Test
-	@TestInfo("LPS-136421")
+	@TestInfo({"LPD-119282", "LPS-136421"})
 	public void testDisplayPageTypeControllerWithInfoItemWithoutGuestPermissionsWithPromptDisabled()
 		throws Exception {
 
@@ -353,6 +353,27 @@ public class DisplayPageLayoutTypeControllerTest {
 
 			_assertIncludeLayoutContent(
 				HttpServletResponse.SC_OK, true, layout.getPlid(), _guestUser);
+
+			MockHttpServletRequest mockHttpServletRequest =
+				_getMockHttpServletRequest(layout, _guestUser);
+
+			mockHttpServletRequest.setAttribute(
+				WebKeys.LOGIN_REQUEST, Boolean.TRUE);
+
+			try {
+				LayoutTypeController layoutTypeController =
+					LayoutTypeControllerTracker.getLayoutTypeController(
+						LayoutConstants.TYPE_ASSET_DISPLAY);
+
+				layoutTypeController.includeLayoutContent(
+					mockHttpServletRequest, new MockHttpServletResponse(),
+					layout);
+
+				Assert.fail();
+			}
+			catch (NoSuchLayoutException noSuchLayoutException) {
+				Assert.assertNotNull(noSuchLayoutException);
+			}
 		}
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
@@ -360,7 +381,7 @@ public class DisplayPageLayoutTypeControllerTest {
 	}
 
 	@Test
-	@TestInfo("LPS-136421")
+	@TestInfo({"LPD-119282", "LPS-136421"})
 	public void testDisplayPageTypeControllerWithInfoItemWithoutGuestPermissionsWithPromptEnabled()
 		throws Exception {
 
@@ -416,6 +437,25 @@ public class DisplayPageLayoutTypeControllerTest {
 					mockHttpServletRequest, mockHttpServletResponse, layout);
 
 				String redirectURL = mockHttpServletResponse.getRedirectedUrl();
+
+				Assert.assertTrue(redirectURL.contains("redirect"));
+
+				Assert.assertEquals(
+					HttpServletResponse.SC_FOUND,
+					mockHttpServletResponse.getStatus());
+
+				mockHttpServletRequest = _getMockHttpServletRequest(
+					layout, _guestUser);
+
+				mockHttpServletRequest.setAttribute(
+					WebKeys.LOGIN_REQUEST, Boolean.TRUE);
+
+				mockHttpServletResponse = new MockHttpServletResponse();
+
+				layoutTypeController.includeLayoutContent(
+					mockHttpServletRequest, mockHttpServletResponse, layout);
+
+				redirectURL = mockHttpServletResponse.getRedirectedUrl();
 
 				Assert.assertTrue(redirectURL.contains("redirect"));
 

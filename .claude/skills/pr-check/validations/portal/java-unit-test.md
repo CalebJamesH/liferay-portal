@@ -13,7 +13,7 @@ Runs the unit tests that exercise a changed class. An integration test under `sr
 
 ## Command
 
-A change that alters no code, such as a comment, Javadoc, an import, or whitespace, needs no unit test, since the compile step and Structural Smoke cover it. When every line the diff changes in a Java file, ignoring whitespace, is a comment, an import, a `package` line, or blank, run nothing and report **NOT APPLICABLE**, naming the change as surface only. A rename changes code, so it is not surface only.
+A change that alters no code, such as a comment, Javadoc, an import, or whitespace, needs no unit test, since the compile step and Structural Smoke cover it. When every line the diff changes in a Java file, ignoring whitespace, is a comment, an import, a `package` line, or blank, run nothing and report **NOT APPLICABLE**. A rename changes code, so it still needs a unit test.
 
 Take the changed Java files:
 
@@ -95,7 +95,7 @@ Selecting by parallel name reaches tests no CI batch runs, since `modules-unit` 
 
 ## Notes
 
-[java_unit_test.sh](java_unit_test.sh) carries out the steps of this **Command** and **Autocommit** that need no judgment. Change it in the same commit as those steps, or the two give different results.
+[java_unit_test.sh](java_unit_test.sh) carries out the steps of this **Command** that need no judgment. Change it in the same commit as those steps, or the two give different results.
 
 ## Checklist
 

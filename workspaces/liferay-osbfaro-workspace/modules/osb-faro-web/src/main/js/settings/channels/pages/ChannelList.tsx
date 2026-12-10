@@ -30,17 +30,15 @@ import {formatDateToTimeZone, getCustomDateFormat} from 'shared/util/date';
 import {FormikHelpers} from 'formik';
 import {getPluralMessage, sub} from 'shared/util/lang';
 import {IPagination} from 'shared/types';
-import {Link} from 'react-router-dom';
 import {RootState} from 'shared/store';
-import {Routes, toRoute} from 'shared/util/router';
 import {Sizes} from 'shared/util/constants';
 import {updateDefaultChannelId} from 'shared/actions/preferences';
-import {useCurrentUser} from 'shared/hooks/useCurrentUser';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
 import {useModal} from '@clayui/modal';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
 import {useRequest} from 'shared/hooks/useRequest';
 import {useTimeZone} from 'shared/hooks/useTimeZone';
+import {usePageConfig} from 'shared/context/pageConfig';
+import {setUriQueryValues} from 'shared/util/url';
 
 type ChannelNameFn = (attrs: {
 	data: {id: string; name: string};
@@ -54,9 +52,9 @@ type FormValues = {
 const ChannelName: ChannelNameFn = ({data, hrefFormatter}) => (
 	<td className="table-cell-expand" key={data.id}>
 		<div className="table-title text-truncate">
-			<Link to={hrefFormatter(data)}>
+			<a href={hrefFormatter(data)}>
 				<TextTruncate title={data.name} />
-			</Link>
+			</a>
 		</div>
 	</td>
 );
@@ -77,17 +75,15 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 
 interface IChannelListProps extends IPagination, PropsFromRedux {
 	groupId: string;
-	history: {
-		push: (href: string) => void;
-	};
 }
 
 const ChannelList: React.FC<IChannelListProps> = ({
 	defaultChannelId,
 	groupId,
-	history,
 	updateDefaultChannelId,
 }) => {
+	const {currentUser, ldpEnabled, propertyURL} = usePageConfig();
+
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
 	const {delta, orderIOMap, page, query} = useQueryPagination({
@@ -109,10 +105,6 @@ const ChannelList: React.FC<IChannelListProps> = ({
 			query,
 		},
 	});
-
-	const currentUser = useCurrentUser();
-
-	const ldpEnabled = useLDPEnabled({groupId});
 
 	const {timeZoneId} = useTimeZone();
 
@@ -184,12 +176,7 @@ const ChannelList: React.FC<IChannelListProps> = ({
 
 				addChannelModal.onOpenChange(false);
 
-				history.push(
-					toRoute(Routes.SETTINGS_CHANNELS_VIEW, {
-						groupId,
-						id,
-					})
-				);
+				Liferay.Util.navigate(setUriQueryValues({id}, propertyURL));
 			})
 			.catch(({field, message}) => {
 				setSubmitting(false);
@@ -337,10 +324,7 @@ const ChannelList: React.FC<IChannelListProps> = ({
 								cellRenderer: ChannelName,
 								cellRendererProps: {
 									hrefFormatter: ({id}: {id: string}) =>
-										toRoute(Routes.SETTINGS_CHANNELS_VIEW, {
-											groupId,
-											id,
-										}),
+										setUriQueryValues({id}, propertyURL),
 								},
 								className: 'table-cell-expand',
 								label: Liferay.Language.get('property-name'),

@@ -1275,7 +1275,7 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 					" and launch set ID ", launchSetId));
 		}
 
-		return layouts.get(layouts.size() - 1);
+		return layouts.getLast();
 	}
 
 	@Override
@@ -1383,7 +1383,7 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 			_log.warn("More than one layout uses icon image ID " + iconImageId);
 		}
 
-		return layouts.get(layouts.size() - 1);
+		return layouts.getLast();
 	}
 
 	/**
@@ -3042,7 +3042,8 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 		}
 
 		PortalUtil.updateImageId(
-			layout, bytes != null, bytes, "iconImageId", 0, 0, 0);
+			layout.getCompanyId(), layout.getIconImageId(),
+			layout::setIconImageId, bytes != null, bytes, 0, 0, 0);
 
 		return layoutLocalService.updateLayout(layout);
 	}
@@ -3229,7 +3230,8 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 		layout.setFriendlyURL(friendlyURLMap.get(LocaleUtil.getSiteDefault()));
 
 		PortalUtil.updateImageId(
-			layout, hasIconImage, iconBytes, "iconImageId", 0, 0, 0);
+			layout.getCompanyId(), layout.getIconImageId(),
+			layout::setIconImageId, hasIconImage, iconBytes, 0, 0, 0);
 
 		layout.setStyleBookEntryERC(styleBookEntryERC);
 		layout.setStyleBookEntryScopeERC(styleBookEntryScopeERC);
@@ -3358,7 +3360,8 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 			layout, masterLayoutPageTemplateEntryERC);
 
 		PortalUtil.updateImageId(
-			layout, iconBytes != null, iconBytes, "iconImageId", 0, 0, 0);
+			layout.getCompanyId(), layout.getIconImageId(),
+			layout::setIconImageId, iconBytes != null, iconBytes, 0, 0, 0);
 
 		return layoutPersistence.update(layout);
 	}

@@ -744,6 +744,18 @@
 					"title": "API Key",
 					"type": "string"
 				},
+				"coalesceWindow": {
+					"default": 2000,
+					"description": "Set the window, in milliseconds, within which purge requests are batched and sent to the CDN together.",
+					"title": "Coalesce Window",
+					"type": "number"
+				},
+				"emitCacheTags": {
+					"default": false,
+					"description": "The guest page responses carry cache tags that let the CDN purge each page by any of them.",
+					"title": "Emit Cache Tags",
+					"type": "boolean"
+				},
 				"enabled": {
 					"default": false,
 					"title": "Enabled",
@@ -774,6 +786,12 @@
 					"description": "Set the service ID used by the selected CDN provider.",
 					"title": "Service ID",
 					"type": "string"
+				},
+				"softPurge": {
+					"default": true,
+					"description": "A CDN that supports soft purges marks purged content as stale instead of removing it.",
+					"title": "Soft Purge",
+					"type": "boolean"
 				}
 			},
 			"required": [
@@ -1081,22 +1099,6 @@
 				"key"
 			],
 			"title": "Refund Reasons"
-		},
-		{
-			"properties": {
-				"cpConfigurationListDiscovery": {
-					"title": "Product Configuration Discovery Method",
-					"type": "string"
-				},
-				"pid": {
-					"const": "com.liferay.commerce.product.configuration.CPConfigurationListRelConfiguration",
-					"title": "Product Configurations"
-				}
-			},
-			"required": [
-				"pid"
-			],
-			"title": "Product Configurations"
 		},
 		{
 			"properties": {
@@ -5088,25 +5090,6 @@
 		},
 		{
 			"properties": {
-				"checkInterval": {
-					"default": 15,
-					"description": "Set the check interval in minutes.",
-					"min": 1,
-					"title": "Check Interval",
-					"type": "number"
-				},
-				"pid": {
-					"const": "com.liferay.site.cms.site.initializer.configuration.BulkActionTaskConfiguration",
-					"title": "Bulk Action Task Configuration"
-				}
-			},
-			"required": [
-				"pid"
-			],
-			"title": "Bulk Action Task Configuration"
-		},
-		{
-			"properties": {
 				"content": {
 					"default": "",
 					"title": "llms.txt Content",
@@ -5508,7 +5491,6 @@
 				"com.liferay.client.extension.type.configuration.CETConfiguration",
 				"com.liferay.commerce.payment.configuration.CommercePaymentEntryAuditConfiguration",
 				"com.liferay.commerce.payment.configuration.CommercePaymentEntryRefundTypeConfiguration",
-				"com.liferay.commerce.product.configuration.CPConfigurationListRelConfiguration",
 				"com.liferay.commerce.product.configuration.CPDefinitionOptionRelConfiguration",
 				"com.liferay.commerce.product.configuration.CPFriendlyURLConfiguration",
 				"com.liferay.commerce.product.configuration.CProductVersionConfiguration",
@@ -5612,7 +5594,6 @@
 				"com.liferay.sharepoint.rest.repository.internal.configuration.SharepointRepositoryConfiguration",
 				"com.liferay.sharing.configuration.SharingEntryCollaborationEmailConfiguration",
 				"com.liferay.sharing.internal.configuration.SharingCompanyConfiguration",
-				"com.liferay.site.cms.site.initializer.configuration.BulkActionTaskConfiguration",
 				"com.liferay.site.internal.configuration.LLMSCompanyConfiguration",
 				"com.liferay.site.internal.configuration.SiteVirtualHostConfiguration",
 				"com.liferay.site.internal.configuration.SitemapCompanyConfiguration",

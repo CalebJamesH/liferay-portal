@@ -9,6 +9,7 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.mapping.DynamicTemplate;
 import co.elastic.clients.elasticsearch._types.mapping.Property;
 import co.elastic.clients.elasticsearch._types.mapping.TypeMapping;
+import co.elastic.clients.elasticsearch.indices.DeleteIndexRequest;
 import co.elastic.clients.elasticsearch.indices.ElasticsearchIndicesClient;
 import co.elastic.clients.elasticsearch.indices.GetIndexResponse;
 import co.elastic.clients.elasticsearch.indices.GetMappingRequest;
@@ -31,7 +32,6 @@ import com.liferay.portal.search.elasticsearch8.internal.configuration.Elasticse
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchFixture;
 import com.liferay.portal.search.elasticsearch8.internal.connection.IndexName;
 import com.liferay.portal.search.elasticsearch8.internal.document.SingleFieldFixture;
-import com.liferay.portal.search.elasticsearch8.internal.index.util.IndexFactoryCompanyIdRegistryUtil;
 import com.liferay.portal.search.elasticsearch8.internal.query.QueryFactories;
 import com.liferay.portal.search.elasticsearch8.internal.util.ResourceUtil;
 import com.liferay.portal.search.spi.index.configuration.contributor.CompanyIndexMappingsContributor;
@@ -90,12 +90,6 @@ public class IndexFactoryTest {
 
 	@Before
 	public void setUp() throws Exception {
-		for (long companyId :
-				IndexFactoryCompanyIdRegistryUtil.getCompanyIds()) {
-
-			IndexFactoryCompanyIdRegistryUtil.unregisterCompanyId(companyId);
-		}
-
 		_indexFactoryFixture = new IndexFactoryFixture(
 			_elasticsearchFixture, testName.getMethodName());
 
@@ -359,7 +353,10 @@ public class IndexFactoryTest {
 	public void testContributeMappingsAfterFailedLatePut() throws Exception {
 		long companyId = RandomTestUtil.randomLong();
 
-		IndexFactoryCompanyIdRegistryUtil.registerCompanyId(companyId);
+		CompanyIndexHelper companyIndexHelper =
+			_indexFactoryFixture.getCompanyIndexHelper();
+
+		companyIndexHelper.registerCompanyId(companyId);
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				CompanyIndexHelper.class.getName(), LoggerTestUtil.ERROR)) {
@@ -388,11 +385,6 @@ public class IndexFactoryTest {
 
 			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
-			CompanyIndexHelper companyIndexHelper =
-				_indexFactoryFixture.getCompanyIndexHelper();
-
 			Assert.assertEquals(
 				StringBundler.concat(
 					"Unable to put mappings for index ",
@@ -405,9 +397,11 @@ public class IndexFactoryTest {
 			String message = throwable.getMessage();
 
 			Assert.assertTrue(message.contains("index_not_found_exception"));
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 
-		IndexFactoryCompanyIdRegistryUtil.unregisterCompanyId(companyId);
+		companyIndexHelper.unregisterCompanyId(companyId);
 
 		initializeIndex();
 
@@ -576,6 +570,93 @@ public class IndexFactoryTest {
 		_assertIndexSettings(1, 1);
 
 		assertType("additionalKeyword", "keyword");
+	}
+
+	@FeatureFlag("LPD-7822")
+	@Test
+	public void testInitializeIndexAfterIndexExistsAsAlias() throws Exception {
+		ElasticsearchClient elasticsearchClient =
+			_elasticsearchFixture.getElasticsearchClient();
+
+		ElasticsearchIndicesClient elasticsearchIndicesClient =
+			elasticsearchClient.indices();
+
+		String indexName = _indexFactoryFixture.getIndexName() + "-next";
+
+		CompanyIndexHelper companyIndexHelper =
+			_indexFactoryFixture.getCompanyIndexHelper();
+
+		companyIndexHelper.createIndex(
+			RandomTestUtil.randomLong(), elasticsearchIndicesClient, indexName);
+
+		try {
+			elasticsearchIndicesClient.updateAliases(
+				UpdateAliasesRequest.of(
+					updateAliasesRequest -> updateAliasesRequest.actions(
+						Action.of(
+							action -> action.add(
+								addAction -> addAction.alias(
+									_indexFactoryFixture.getIndexName()
+								).index(
+									indexName
+								))))));
+
+			_serviceRegistrations.add(
+				_bundleContext.registerService(
+					CompanyIndexMappingsContributor.class,
+					new CompanyIndexMappingsContributor() {
+
+						@Override
+						public String contributeMappings() {
+							return _getAdditionalTypeMappings();
+						}
+
+					},
+					null));
+
+			initializeIndex();
+
+			GetMappingResponse getMappingResponse =
+				elasticsearchIndicesClient.getMapping(
+					GetMappingRequest.of(
+						getMappingRequest -> getMappingRequest.index(
+							indexName)));
+
+			Map<String, IndexMappingRecord> result =
+				getMappingResponse.result();
+
+			IndexMappingRecord indexMappingRecord = result.get(indexName);
+
+			TypeMapping typeMapping = indexMappingRecord.mappings();
+
+			List<NamedValue<DynamicTemplate>> dynamicTemplatesList =
+				typeMapping.dynamicTemplates();
+
+			NamedValue<DynamicTemplate> firstDynamicTemplateNamedValue =
+				dynamicTemplatesList.get(0);
+
+			Assert.assertEquals(
+				"template_additional_mapping",
+				firstDynamicTemplateNamedValue.name());
+
+			NamedValue<DynamicTemplate> lastDynamicTemplateNamedValue =
+				dynamicTemplatesList.getLast();
+
+			Assert.assertEquals(
+				"template_", lastDynamicTemplateNamedValue.name());
+
+			FieldMappingAssert.assertType(
+				elasticsearchIndicesClient, "keyword", "additionalKeyword",
+				indexName);
+			FieldMappingAssert.assertType(
+				elasticsearchIndicesClient, "text", "additionalText",
+				indexName);
+		}
+		finally {
+			elasticsearchIndicesClient.delete(
+				DeleteIndexRequest.of(
+					deleteIndexRequest -> deleteIndexRequest.index(indexName)));
+		}
 	}
 
 	@Test

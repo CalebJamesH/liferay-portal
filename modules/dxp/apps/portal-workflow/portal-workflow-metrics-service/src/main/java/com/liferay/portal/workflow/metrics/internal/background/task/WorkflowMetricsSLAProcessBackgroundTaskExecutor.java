@@ -47,7 +47,7 @@ import com.liferay.portal.workflow.metrics.internal.search.constants.WorkflowMet
 import com.liferay.portal.workflow.metrics.internal.search.index.SLAInstanceResultWorkflowMetricsIndexer;
 import com.liferay.portal.workflow.metrics.internal.search.index.SLAKaleoTaskInstanceTokenReindexer;
 import com.liferay.portal.workflow.metrics.internal.search.index.SLATaskResultWorkflowMetricsIndexer;
-import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndex;
+import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndexUtil;
 import com.liferay.portal.workflow.metrics.internal.search.index.util.WorkflowMetricsIndexerUtil;
 import com.liferay.portal.workflow.metrics.internal.sla.processor.WorkflowMetricsSLAInstanceResult;
 import com.liferay.portal.workflow.metrics.internal.sla.processor.WorkflowMetricsSLAProcessor;
@@ -587,8 +587,7 @@ public class WorkflowMetricsSLAProcessBackgroundTaskExecutor
 		}
 
 		Document firstInstanceDocument = instanceDocuments.get(0);
-		Document lastInstanceDocument = instanceDocuments.get(
-			instanceDocuments.size() - 1);
+		Document lastInstanceDocument = instanceDocuments.getLast();
 
 		Map<Long, WorkflowMetricsSLAInstanceResult>
 			workflowMetricsSLAInstanceResults =
@@ -674,10 +673,10 @@ public class WorkflowMetricsSLAProcessBackgroundTaskExecutor
 
 			bulkDocumentRequest.addBulkableDocumentRequest(
 				new UpdateDocumentRequest(
-					WorkflowMetricsIndex.getIndexName(
+					WorkflowMetricsIndexUtil.getIndexName(
+						workflowMetricsSLAInstanceResult.getCompanyId(),
 						_indexNameBuilder,
-						WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE,
-						workflowMetricsSLAInstanceResult.getCompanyId()),
+						WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE),
 					WorkflowMetricsIndexerUtil.digest(
 						WorkflowMetricsIndexTypeConstants.INSTANCE_TYPE,
 						workflowMetricsSLAInstanceResult.getCompanyId(),

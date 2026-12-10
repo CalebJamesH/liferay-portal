@@ -224,16 +224,19 @@ public class DisplayPageLayoutTypeController
 			if (!hasViewPermission && themeDisplay.isSignedIn()) {
 				httpServletResponse.setStatus(HttpServletResponse.SC_FORBIDDEN);
 			}
-			else if (!hasViewPermission) {
-				if (!loginRequest &&
-					AuthLoginGroupSettingsUtil.isPromptEnabled(
+			else if (!hasViewPermission &&
+					 (!loginRequest ||
+					  displayPageLayoutTypeControllerDisplayContext.
+						  hasInfoItem())) {
+
+				if (AuthLoginGroupSettingsUtil.isPromptEnabled(
 						layout.getGroupId())) {
 
 					redirect = HttpComponentsUtil.setParameter(
 						themeDisplay.getURLSignIn(), "redirect",
 						themeDisplay.getURLCurrent());
 				}
-				else if (!loginRequest) {
+				else {
 					throw new NoSuchLayoutException();
 				}
 			}
