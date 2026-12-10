@@ -96,6 +96,7 @@ public class ObjectActionFriendlyURLRestController extends BaseRestController {
 
 		JSONArray batchJSONArray = batchJSONArrays.computeIfAbsent(
 			objectInfo.getRESTPath(), restPath -> new JSONArray());
+
 		String friendlyURLPath = _getFriendlyURLPath(
 			objectEntryJSONObject, parentFriendlyURLPath);
 
