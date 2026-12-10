@@ -1142,6 +1142,7 @@
 				},
 				{
 					"active": true,
+					"conditionExpression": "NOT(isEmpty(title) == true && isEmpty(oldValue(\"title\")) == true) && title != oldValue(\"title\")",
 					"label": {
 						"en_US": "Learn Spring Boot Update Friendly URL"
 					},
@@ -3333,6 +3334,7 @@
 				},
 				{
 					"active": true,
+					"conditionExpression": "(NOT(isEmpty(title) == true && isEmpty(oldValue(\"title\")) == true) && title != oldValue(\"title\")) || (NOT(isEmpty(r_p2s3ModuleToP2S3Lessons_c_p2s3ModuleId) == true && isEmpty(oldValue(\"r_p2s3ModuleToP2S3Lessons_c_p2s3ModuleId\")) == true) && r_p2s3ModuleToP2S3Lessons_c_p2s3ModuleId != oldValue(\"r_p2s3ModuleToP2S3Lessons_c_p2s3ModuleId\"))",
 					"label": {
 						"en_US": "Learn Spring Boot Update Friendly URL"
 					},
@@ -3628,6 +3630,7 @@
 				},
 				{
 					"active": true,
+					"conditionExpression": "(NOT(isEmpty(title) == true && isEmpty(oldValue(\"title\")) == true) && title != oldValue(\"title\")) || (NOT(isEmpty(r_p2s3CourseToP2S3Modules_c_p2s3CourseId) == true && isEmpty(oldValue(\"r_p2s3CourseToP2S3Modules_c_p2s3CourseId\")) == true) && r_p2s3CourseToP2S3Modules_c_p2s3CourseId != oldValue(\"r_p2s3CourseToP2S3Modules_c_p2s3CourseId\"))",
 					"label": {
 						"en_US": "Learn Spring Boot Update Friendly URL"
 					},
@@ -3887,6 +3890,7 @@
 				},
 				{
 					"active": true,
+					"conditionExpression": "(NOT(isEmpty(title) == true && isEmpty(oldValue(\"title\")) == true) && title != oldValue(\"title\")) || (NOT(isEmpty(r_p2s3ModuleToP2S3Quizzes_c_p2s3ModuleId) == true && isEmpty(oldValue(\"r_p2s3ModuleToP2S3Quizzes_c_p2s3ModuleId\")) == true) && r_p2s3ModuleToP2S3Quizzes_c_p2s3ModuleId != oldValue(\"r_p2s3ModuleToP2S3Quizzes_c_p2s3ModuleId\"))",
 					"label": {
 						"en_US": "Learn Spring Boot Update Friendly URL"
 					},
