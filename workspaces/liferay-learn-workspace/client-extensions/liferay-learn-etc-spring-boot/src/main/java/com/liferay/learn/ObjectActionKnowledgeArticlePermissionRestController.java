@@ -41,7 +41,7 @@ public class ObjectActionKnowledgeArticlePermissionRestController
 
 	@PostMapping
 	public ResponseEntity<String> post(
-		@AuthenticationPrincipal Jwt jwt, @RequestBody String json) {
+		@RequestBody String json, @AuthenticationPrincipal Jwt jwt) {
 
 		JSONObject jsonObject = new JSONObject(json);
 
@@ -58,7 +58,7 @@ public class ObjectActionKnowledgeArticlePermissionRestController
 			"items"
 		);
 
-		JSONObject guestPermissionJSONObject = null;
+		JSONObject permissionJSONObject = null;
 
 		for (int i = 0; i < itemsJSONArray.length(); i++) {
 			JSONObject itemJSONObject = itemsJSONArray.getJSONObject(i);
@@ -67,35 +67,30 @@ public class ObjectActionKnowledgeArticlePermissionRestController
 					itemJSONObject.getString("roleName"),
 					RoleConstants.GUEST)) {
 
-				guestPermissionJSONObject = itemJSONObject;
+				permissionJSONObject = itemJSONObject;
 
 				break;
 			}
 		}
 
-		if (guestPermissionJSONObject == null) {
-			guestPermissionJSONObject = new JSONObject(
+		if (permissionJSONObject == null) {
+			permissionJSONObject = new JSONObject(
 			).put(
 				"actionIds", new JSONArray()
 			).put(
 				"roleName", RoleConstants.GUEST
 			);
 
-			itemsJSONArray.put(guestPermissionJSONObject);
+			itemsJSONArray.put(permissionJSONObject);
 		}
-
-		boolean approved = false;
 
 		JSONObject objectEntryJSONObject = jsonObject.getJSONObject(
 			"objectEntry");
 
-		if (objectEntryJSONObject.getInt("status") ==
-				WorkflowConstants.STATUS_APPROVED) {
+		boolean approved = objectEntryJSONObject.getInt("status") ==
+				WorkflowConstants.STATUS_APPROVED;
 
-			approved = true;
-		}
-
-		List<Object> actionIds = guestPermissionJSONObject.getJSONArray(
+		List<Object> actionIds = permissionJSONObject.getJSONArray(
 			"actionIds"
 		).toList();
 
@@ -110,7 +105,7 @@ public class ObjectActionKnowledgeArticlePermissionRestController
 			actionIds.remove(ActionKeys.VIEW);
 		}
 
-		guestPermissionJSONObject.put("actionIds", actionIds);
+		permissionJSONObject.put("actionIds", actionIds);
 
 		put(_getAuthorization(), itemsJSONArray.toString(), uri);
 
