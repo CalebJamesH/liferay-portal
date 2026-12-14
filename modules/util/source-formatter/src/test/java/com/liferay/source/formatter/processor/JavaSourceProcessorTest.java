@@ -69,6 +69,46 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testBlankPropertyToString() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"BlankPropertyToString.testjava"
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				22
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				26
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				30
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ArrayUtil.toString with a " +
+					"blank property",
+				35
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				39
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				45
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				80
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				86
+			));
+	}
+
+	@Test
 	public void testBouncyCastleFIPS() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
