@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -45,12 +46,13 @@ public class ObjectActionKnowledgeArticlePermissionRestController
 
 		JSONObject jsonObject = new JSONObject(json);
 
-		URI uri = UriComponentsBuilder.fromPath(
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
 			StringBundler.concat(
 				"/o/c/p2s3knowledgearticles/", jsonObject.getLong("classPK"),
 				"/permissions")
-		).build(
-		).toUri();
+		).build();
+
+		URI uri = uriComponents.toUri();
 
 		JSONArray itemsJSONArray = new JSONObject(
 			get(_getAuthorization(), uri)
@@ -84,15 +86,15 @@ public class ObjectActionKnowledgeArticlePermissionRestController
 			itemsJSONArray.put(permissionJSONObject);
 		}
 
+		List<Object> actionIds = permissionJSONObject.getJSONArray(
+			"actionIds"
+		).toList();
+
 		JSONObject objectEntryJSONObject = jsonObject.getJSONObject(
 			"objectEntry");
 
 		boolean approved = objectEntryJSONObject.getInt("status") ==
 				WorkflowConstants.STATUS_APPROVED;
-
-		List<Object> actionIds = permissionJSONObject.getJSONArray(
-			"actionIds"
-		).toList();
 
 		if (actionIds.contains(ActionKeys.VIEW) && approved) {
 			return new ResponseEntity<>(json, HttpStatus.OK);
