@@ -5,7 +5,7 @@
 
 import {useMemo} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
-import Table, {IColumn, IRow} from '~/components/Table/Table';
+import Table, {Column, Row} from '~/components/Table/Table';
 import i18n from '~/utils/I18n';
 
 import SVSeverity from '../SVSeverity/SVSeverity';
@@ -31,7 +31,7 @@ interface IProps {
 const SVTable = ({rows}: IProps) => {
 	const navigate = useNavigate();
 
-	const columns: IColumn[] = [
+	const columns: Column[] = [
 		{
 			className: 'sv-priority-summary-column',
 			columnKey: 'prioritySummary',
@@ -70,6 +70,7 @@ const SVTable = ({rows}: IProps) => {
 					/>
 				),
 				category: row.category,
+				className: 'sv-row',
 				issueClassification: row.issueClassification,
 				link: row.link,
 				prioritySummary: (
@@ -98,7 +99,7 @@ const SVTable = ({rows}: IProps) => {
 		[rows]
 	);
 
-	const handleRowClick = (row: IRow) => {
+	const handleRowClick = (row: Row) => {
 		if (row.link && !window.getSelection()?.toString()) {
 			navigate(row.link);
 		}
@@ -106,8 +107,9 @@ const SVTable = ({rows}: IProps) => {
 
 	return (
 		<Table
-			className="sv"
+			className="sv-structured-data sv-table"
 			columns={columns}
+			noWrap
 			onRowClick={handleRowClick}
 			rows={tableRows}
 		/>
