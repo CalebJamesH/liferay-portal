@@ -8,6 +8,27 @@ import {Liferay} from '~/services/liferay';
 const OAUTH2_APP = 'liferay-learn-etc-spring-boot-oaua';
 const BASE_PATH = '/release-notes';
 
+export type Highlight = {
+	importantChanges?: string;
+	keyHighlights?: string;
+	knownIssues?: string;
+	releaseDate?: string;
+	releaseKey: string;
+	security?: string;
+	title: string;
+};
+
+export type HighlightsResponse = {
+	hasQuarterlyReleases: boolean;
+	items: Highlight[];
+	total: number;
+};
+
+export type HighlightsParams = {
+	from: string;
+	to: string;
+};
+
 export type Release = {
 	key: string;
 	name: string;
@@ -51,6 +72,15 @@ async function fetch<T = any>(path: string): Promise<T> {
 	}
 
 	return response.json();
+}
+
+export async function getHighlights({
+	from,
+	to,
+}: HighlightsParams): Promise<HighlightsResponse> {
+	const searchParams = new URLSearchParams({from, to});
+
+	return fetch(`/highlights?${searchParams.toString()}`);
 }
 
 export async function getReleases(): Promise<ProductVersion[]> {
