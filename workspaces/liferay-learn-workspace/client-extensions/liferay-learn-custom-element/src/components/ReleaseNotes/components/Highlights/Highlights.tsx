@@ -198,7 +198,7 @@ const Highlights = () => {
 							<tr>
 								<th className="highlights-date">
 									<button
-										className="align-items-center btn btn-unstyled c-gap-1 d-inline-flex highlights-sort p-0"
+										className="align-items-center btn-unstyled c-gap-1 d-inline-flex highlights-sort p-0"
 										onClick={() =>
 											updateSearchParams({
 												highlightsOrder: dateAscending
