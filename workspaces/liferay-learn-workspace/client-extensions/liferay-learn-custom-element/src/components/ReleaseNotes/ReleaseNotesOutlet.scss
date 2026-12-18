@@ -104,15 +104,15 @@
 		rgba(46, 183, 255, 0.8) 75%,
 		rgba(255, 255, 255, 0.5) 97%
 	);
-	padding: 72px 0;
+	padding: 72px 0 40px;
 
 	@media (max-width: 767.98px) {
-		padding: 48px 0;
+		padding: 48px 0 32px;
 	}
 }
 
 .release-notes-hero-content {
-	gap: 40px;
+	gap: 24px;
 	position: relative;
 	z-index: 1;
 }
@@ -247,7 +247,7 @@
 
 .release-notes-title {
 	h1 {
-		font-size: 48px;
+		font-size: 43px;
 		line-height: 48px;
 
 		@media (max-width: 767.98px) {
