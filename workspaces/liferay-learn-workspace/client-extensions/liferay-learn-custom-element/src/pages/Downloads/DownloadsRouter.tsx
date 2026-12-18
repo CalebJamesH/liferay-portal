@@ -5,21 +5,24 @@
 
 import {HashRouter, Navigate, Route, Routes} from 'react-router-dom';
 import routerWindow from '~/utils/routerWindow';
+import {DownloadAgreementsProvider} from './DownloadAgreementsContext';
 import DownloadView from './DownloadView/DownloadView';
 import DownloadsList from './DownloadsList/DownloadsList';
 
 import './Downloads.scss';
 
 const DownloadsRouter = () => (
-	<HashRouter window={routerWindow}>
-		<Routes>
-			<Route element={<DownloadsList />} index />
+	<DownloadAgreementsProvider>
+		<HashRouter window={routerWindow}>
+			<Routes>
+				<Route element={<DownloadsList />} index />
 
-			<Route element={<DownloadView />} path="download/:urlTitle" />
+				<Route element={<DownloadView />} path="download/:urlTitle" />
 
-			<Route element={<Navigate replace to="/" />} path="*" />
-		</Routes>
-	</HashRouter>
+				<Route element={<Navigate replace to="/" />} path="*" />
+			</Routes>
+		</HashRouter>
+	</DownloadAgreementsProvider>
 );
 
 export default DownloadsRouter;
