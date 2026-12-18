@@ -97,13 +97,20 @@ async function fetch<T = any>(path: string): Promise<T> {
 	const oauth2Client =
 		Liferay.OAuth2Client.FromUserAgentApplication(OAUTH2_APP);
 
-	const response = await oauth2Client.fetch(`${BASE_PATH}${path}`);
+	let response: Response;
 
-	if (!response.ok) {
+	try {
+		response = await oauth2Client.fetch(`${BASE_PATH}${path}`);
+	}
+	catch (error) {
+		if (!(error instanceof Response)) {
+			throw error;
+		}
+
 		throw new DownloadsError(
-			response.status,
-			`Downloads API error: ${response.statusText}`,
-			response.status === 403 ? await getSubscriptionURL(response) : ''
+			error.status,
+			`Downloads API error: ${error.statusText}`,
+			error.status === 403 ? await getSubscriptionURL(error) : ''
 		);
 	}
 
