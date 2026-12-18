@@ -22,6 +22,11 @@ export type ChangelogIssue = {
 	url: string;
 };
 
+export type ChangelogComponentsParams = {
+	from: string;
+	to: string;
+};
+
 export type ChangelogParams = {
 	components: string[];
 	from: string;
@@ -99,8 +104,13 @@ export async function getChangelog({
 	return fetch(`/changelog?${searchParams.toString()}`);
 }
 
-export async function getChangelogComponents(): Promise<string[]> {
-	return fetch('/changelog/components');
+export async function getChangelogComponents({
+	from,
+	to,
+}: ChangelogComponentsParams): Promise<string[]> {
+	const searchParams = new URLSearchParams({from, to});
+
+	return fetch(`/changelog/components?${searchParams.toString()}`);
 }
 
 export async function getReleases(): Promise<ProductVersion[]> {
