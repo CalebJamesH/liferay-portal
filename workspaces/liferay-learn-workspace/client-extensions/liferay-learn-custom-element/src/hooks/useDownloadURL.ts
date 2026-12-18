@@ -4,7 +4,7 @@
  */
 
 import {useEffect, useState} from 'react';
-import {getDownloads} from '~/services/rest/downloads';
+import {getDownload, getDownloads} from '~/services/rest/downloads';
 import {ProductVersion, Release} from '~/services/rest/releaseNotes';
 
 const DOWNLOADS_URL = '/downloads';
@@ -101,7 +101,7 @@ const useDownloadURL = (
 		LEGACY_PRODUCT_VERSION_KEY_PATTERN.test(productVersion.key);
 
 	useEffect(() => {
-		if (!legacy || !productVersion || !release) {
+		if ((!legacy && !quarterlyURLTitle) || !productVersion || !release) {
 			return;
 		}
 
@@ -109,10 +109,9 @@ const useDownloadURL = (
 
 		const resolveDownloadURL = async () => {
 			try {
-				const urlTitle = await fetchLegacyURLTitle(
-					productVersion,
-					release
-				);
+				const urlTitle = quarterlyURLTitle
+					? (await getDownload(quarterlyURLTitle)).urlTitle
+					: await fetchLegacyURLTitle(productVersion, release);
 
 				if (urlTitle && !ignore) {
 					setResolvedDownloadURL({
@@ -131,11 +130,7 @@ const useDownloadURL = (
 		return () => {
 			ignore = true;
 		};
-	}, [legacy, productVersion, release]);
-
-	if (quarterlyURLTitle) {
-		return getDownloadURL(quarterlyURLTitle);
-	}
+	}, [legacy, productVersion, quarterlyURLTitle, release]);
 
 	if (resolvedDownloadURL?.releaseKey === release?.key) {
 		return resolvedDownloadURL?.url ?? DOWNLOADS_URL;
