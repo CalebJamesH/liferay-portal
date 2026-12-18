@@ -29,6 +29,8 @@ import './Changelog.scss';
 
 const COMPONENTS_DELTA = 10;
 
+const MAX_SELECTED_COMPONENTS = 50;
+
 const Changelog = () => {
 	const {from, to} = useReleaseNotesContext();
 	const {searchParams, updateSearchParams} = useReleaseNotesSearchParams();
@@ -40,7 +42,9 @@ const Changelog = () => {
 			(pageSize) =>
 				pageSize === Number(searchParams.get('changelogPageSize'))
 		) ?? PAGE_SIZES[0];
-	const selectedComponents = searchParams.getAll('changelogComponent');
+	const selectedComponents = searchParams
+		.getAll('changelogComponent')
+		.slice(0, MAX_SELECTED_COMPONENTS);
 
 	const [componentKeywords, setComponentKeywords] = useState('');
 	const [keywords, setKeywords] = useState(keywordsInput.trim());
@@ -235,18 +239,21 @@ const Changelog = () => {
 					id="changelogComponents"
 					onClear={clearComponents}
 					onSelectAll={() =>
-						updateSelectedComponents([
-							...selectedComponents,
-							...filteredComponents.filter(
-								(filteredComponent) =>
-									!selectedComponents.includes(
-										filteredComponent
-									)
-							),
-						])
+						updateSelectedComponents(
+							[
+								...selectedComponents,
+								...filteredComponents.filter(
+									(filteredComponent) =>
+										!selectedComponents.includes(
+											filteredComponent
+										)
+								),
+							].slice(0, MAX_SELECTED_COMPONENTS)
+						)
 					}
 					selectAllDisabled={
 						!componentKeywords.trim() ||
+						selectedComponents.length >= MAX_SELECTED_COMPONENTS ||
 						filteredComponents.every((filteredComponent) =>
 							selectedComponents.includes(filteredComponent)
 						)
@@ -277,6 +284,11 @@ const Changelog = () => {
 						{visibleComponentItems.map((component) => (
 							<Checkbox
 								checked={selectedComponents.includes(component)}
+								disabled={
+									!selectedComponents.includes(component) &&
+									selectedComponents.length >=
+										MAX_SELECTED_COMPONENTS
+								}
 								key={component}
 								label={component}
 								onChange={() =>
