@@ -26,6 +26,16 @@ const DownloadsErrorAlert = ({error}: DownloadsErrorAlertProps) => {
 		);
 	}
 
+	if (downloadsError?.status === 404) {
+		return (
+			<div className="alert alert-warning">
+				{i18n.translate(
+					'this-download-does-not-exist-or-is-no-longer-available'
+				)}
+			</div>
+		);
+	}
+
 	const unauthorized =
 		downloadsError?.status === 401 || downloadsError?.status === 403;
 
