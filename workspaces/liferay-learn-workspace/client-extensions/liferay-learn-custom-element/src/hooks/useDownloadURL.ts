@@ -4,10 +4,11 @@
  */
 
 import {useEffect, useState} from 'react';
-import {getDownload, getDownloads} from '~/services/rest/downloads';
+import {Download, getDownload, getDownloads} from '~/services/rest/downloads';
 import {ProductVersion, Release} from '~/services/rest/releaseNotes';
 
 const DOWNLOADS_URL = '/downloads';
+const GA_RELEASE_NAME = 'GA';
 const LEGACY_PRODUCT_VERSION_KEY_PATTERN = /^7\.\d$/;
 const PAGE_SIZE = 100;
 const QUARTERLY_RELEASE_KEY_PATTERN = /^\d+-(\d{4})\.q(\d)\.(\d+)$/;
@@ -21,10 +22,23 @@ function getDownloadURL(urlTitle: string) {
 	return `${DOWNLOADS_URL}#/download/${urlTitle}`;
 }
 
-function getLegacyTitle(productVersion: ProductVersion, release: Release) {
+function isLegacyDownload(
+	download: Download,
+	productVersion: ProductVersion,
+	release: Release
+) {
+	const productTitle = `Liferay ${productVersion.name}`;
 	const releaseName = release.name.replace(/\s*\([^)]*\)\s*$/, '');
 
-	return `Liferay ${productVersion.name} ${releaseName}`;
+	if (releaseName !== GA_RELEASE_NAME) {
+		return download.title === `${productTitle} ${releaseName}`;
+	}
+
+	return (
+		download.title === productTitle ||
+		download.title === `${productTitle} GA1` ||
+		download.title.startsWith(`${productTitle} and `)
+	);
 }
 
 function getQuarterlyURLTitle(productVersion: ProductVersion, release: Release) {
@@ -44,7 +58,6 @@ async function fetchLegacyURLTitle(
 	release: Release
 ) {
 	const product = `dxp${productVersion.key.replace('.', '')}`;
-	const title = getLegacyTitle(productVersion, release);
 
 	let page = 1;
 
@@ -56,8 +69,8 @@ async function fetchLegacyURLTitle(
 			product,
 		});
 
-		const download = downloads.items.find(
-			(download) => download.title === title
+		const download = downloads.items.find((download) =>
+			isLegacyDownload(download, productVersion, release)
 		);
 
 		if (download) {
