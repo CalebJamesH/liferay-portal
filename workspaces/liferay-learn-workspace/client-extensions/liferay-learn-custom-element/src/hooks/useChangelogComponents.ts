@@ -4,10 +4,19 @@
  */
 
 import {useEffect, useState} from 'react';
-import {getChangelogComponents} from '~/services/rest/releaseNotes';
+import {
+	ChangelogComponentsParams,
+	getChangelogComponents,
+} from '~/services/rest/releaseNotes';
 
-const useChangelogComponents = () => {
-	const [components, setComponents] = useState<string[]>([]);
+type ChangelogComponents = ChangelogComponentsParams & {
+	components: string[];
+};
+
+const useChangelogComponents = ({from, to}: ChangelogComponentsParams) => {
+	const [changelogComponents, setChangelogComponents] = useState<
+		ChangelogComponents | undefined
+	>(undefined);
 	const [error, setError] = useState<Error | undefined>(undefined);
 
 	useEffect(() => {
@@ -15,10 +24,11 @@ const useChangelogComponents = () => {
 
 		const fetchChangelogComponents = async () => {
 			try {
-				const response = await getChangelogComponents();
+				const response = await getChangelogComponents({from, to});
 
 				if (!ignore) {
-					setComponents(response);
+					setChangelogComponents({components: response, from, to});
+					setError(undefined);
 				}
 			}
 			catch (error) {
@@ -35,7 +45,12 @@ const useChangelogComponents = () => {
 		return () => {
 			ignore = true;
 		};
-	}, []);
+	}, [from, to]);
+
+	const components =
+		changelogComponents?.from === from && changelogComponents.to === to
+			? changelogComponents.components
+			: undefined;
 
 	return {components, error};
 };
