@@ -12,6 +12,9 @@ liferay-learn-etc-spring-boot-oahs:
         -   c_attachment.everything
         -   c_p2s3badge.everything.read
         -   c_p2s3course.everything
+        -   c_p2s3download.everything.read
+        -   c_p2s3downloadfile.everything.read
+        -   c_p2s3downloadlink.everything.read
         -   c_p2s3enrollment.everything
         -   c_p2s3externalmedia.everything
         -   c_p2s3learningpath.everything
