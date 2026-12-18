@@ -125,6 +125,10 @@
 		font-size: 13px;
 		gap: 4px 26px;
 		line-height: 16px;
+
+		> span {
+			min-width: 0;
+		}
 	}
 
 	.downloads-file-select {
