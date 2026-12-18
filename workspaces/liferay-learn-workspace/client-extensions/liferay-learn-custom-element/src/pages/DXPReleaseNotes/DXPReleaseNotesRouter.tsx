@@ -9,6 +9,7 @@ import DXPGlassIcon from '~/assets/DXPGlassIcon';
 import ReleaseNotesOutlet from '~/components/ReleaseNotes/ReleaseNotesOutlet';
 import EmptyTab from '~/components/ReleaseNotes/components/EmptyTab/EmptyTab';
 import RedirectToHighlights from '~/components/ReleaseNotes/components/RedirectToHighlights/RedirectToHighlights';
+import Changelog from '../../components/ReleaseNotes/components/Changelog/Changelog';
 
 const DXPReleaseNotesRoutes = () => {
 	return (
@@ -33,15 +34,7 @@ const DXPReleaseNotesRoutes = () => {
 						index
 					/>
 
-					<Route
-						element={
-							<EmptyTab
-								description="reference-all-the-fixes-and-improvements-included-in-your-release-range"
-								title="changelog"
-							/>
-						}
-						path="changelog"
-					/>
+					<Route element={<Changelog />} path="changelog" />
 
 					<Route
 						element={
