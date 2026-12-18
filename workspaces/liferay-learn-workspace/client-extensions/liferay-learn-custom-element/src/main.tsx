@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {flushSync} from 'react-dom';
 import {Root, createRoot} from 'react-dom/client';
 import {ClayIconSpriteContext} from '@clayui/icon';
 
@@ -18,14 +19,25 @@ class WebComponent extends HTMLElement {
 		if (!this.root) {
 			this.root = createRoot(this);
 
-			this.root.render(
-				<ClayIconSpriteContext.Provider value={getIconSpriteMap()}>
-					<Routes 
-						path={this.getAttribute('path') as RouteType}
-					 />
-				</ClayIconSpriteContext.Provider>
+			// Liferay's SPA navigation adds this element to the page while the
+			// page is visible. Render synchronously so that the browser never
+			// paints the element empty.
+
+			flushSync(() =>
+				this.root?.render(
+					<ClayIconSpriteContext.Provider value={getIconSpriteMap()}>
+						<Routes
+							path={this.getAttribute('path') as RouteType}
+						/>
+					</ClayIconSpriteContext.Provider>
+				)
 			);
 		}
+	}
+
+	disconnectedCallback() {
+		this.root?.unmount();
+		this.root = undefined;
 	}
 }
 
