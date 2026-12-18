@@ -6,16 +6,15 @@
 import React, {Suspense} from 'react';
 
 const lazyRoutes = {
-	'certification-list': React.lazy(() => import('./components/Certification/CertificationList')),
 	'commerce-release-notes': React.lazy(() => import('./pages/CommerceReleaseNotes/CommerceReleaseNotesRouter')),
-	'course-list': React.lazy(() => import('./components/Course/CoursesList')),
+	'downloads': React.lazy(() => import('./pages/Downloads/DownloadsRouter')),
 	'dxp-release-notes': React.lazy(() => import('./pages/DXPReleaseNotes/DXPReleaseNotesRouter')),
-	'landing-page-view': React.lazy(() => import('./components/LandingPageView')),
-	'learning-path-list': React.lazy(() => import('./components/LearningPath/LearningPathList')),
 	'security-vulnerabilities': React.lazy(() => import('./pages/security-vulnerabilities/SecurityVulnerabilitiesRouter')),
 };
 
-export default function Routes({path, properties}) {
+export type RouteType = keyof typeof lazyRoutes;
+
+export default function Routes({path}: {path: RouteType}) {
 	const Route = lazyRoutes[path];
 
 	if (!Route) {
@@ -24,7 +23,7 @@ export default function Routes({path, properties}) {
 
 	return (
 		<Suspense fallback={<div>Loading...</div>}>
-		  <Route properties={properties} />
+			<Route />
 		</Suspense>
-	  );
+	);
 }
