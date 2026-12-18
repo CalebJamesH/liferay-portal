@@ -8,7 +8,7 @@ import updateLightGroup from '~/assets/downloads/update-light-group.svg';
 import updateLightMaskGroup from '~/assets/downloads/update-light-mask-group.svg';
 import i18n from '~/utils/I18n';
 
-const DXP_RELEASE_NOTES_URL = './release-notes/liferay-dxp/highlights';
+const DXP_RELEASE_NOTES_URL = '/release-notes/liferay-dxp/highlights';
 
 const DownloadsReleaseNotesCard = () => (
 	<aside className="d-flex downloads-release-notes-card flex-column">
