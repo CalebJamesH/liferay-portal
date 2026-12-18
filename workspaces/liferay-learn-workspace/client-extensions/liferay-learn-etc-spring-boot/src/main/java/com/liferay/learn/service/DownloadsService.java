@@ -294,6 +294,9 @@ public class DownloadsService extends BaseService {
 		).put(
 			"releaseKey", objectEntryJSONObject.optString("releaseKey")
 		).put(
+			"requiredAgreement",
+			_getKey(objectEntryJSONObject.opt("requiredAgreement"))
+		).put(
 			"title", objectEntryJSONObject.optString("title")
 		).put(
 			"urlTitle", objectEntryJSONObject.optString("urlTitle")
@@ -340,7 +343,8 @@ public class DownloadsService extends BaseService {
 				_getObjectEntryJSONObjectsCompletableFuture(
 					authorization, "/o/c/p2s3downloads", "additionalNotes",
 					"alertMessage", "downloadNumber", "fileTypes", "id",
-					"product", "releaseDate", "releaseKey", "title", "urlTitle");
+					"product", "releaseDate", "releaseKey", "requiredAgreement",
+					"title", "urlTitle");
 
 		Map<Long, List<JSONObject>> fileObjectEntryJSONObjects =
 			_getObjectEntryJSONObjectsMap(
