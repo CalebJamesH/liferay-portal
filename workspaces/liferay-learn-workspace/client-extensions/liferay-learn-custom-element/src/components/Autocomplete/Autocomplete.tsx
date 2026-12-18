@@ -5,7 +5,13 @@
 
 import ClayAutocomplete from '@clayui/autocomplete';
 import ClayIcon from '@clayui/icon';
-import {ReactNode, useEffect, useMemo, useState} from 'react';
+import {
+	KeyboardEvent,
+	ReactNode,
+	useEffect,
+	useMemo,
+	useState,
+} from 'react';
 import i18n from '~/utils/I18n';
 
 import Input from '~/components/Input/Input';
@@ -155,6 +161,21 @@ const Autocomplete = ({
 						}
 					}}
 					onItemsChange={() => {}}
+					onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+						if (
+							event.key === 'Enter' &&
+							active &&
+							filteredOptions.length &&
+							inputValue !== (selectedOption?.name ?? '') &&
+							!event.currentTarget.getAttribute(
+								'aria-activedescendant'
+							)
+						) {
+							event.preventDefault();
+
+							onChange(filteredOptions[0].key);
+						}
+					}}
 					placeholder={i18n.translate(placeholder)}
 					selectedKeys={value ? [value] : []}
 					value={inputValue}
