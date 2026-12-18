@@ -130,9 +130,11 @@ const DownloadsList = () => {
 					activeDelta={pageSize}
 					deltas={paginationDeltas}
 					labels={paginationLabels}
-					onActiveChange={(value: number) =>
-						updateSearchParams({page: String(value)})
-					}
+					onActiveChange={(value: number) => {
+						updateSearchParams({page: String(value)});
+
+						window.scrollTo(0, 0);
+					}}
 					onDeltaChange={(value: number) =>
 						updateSearchParams({page: '', pageSize: String(value)})
 					}
