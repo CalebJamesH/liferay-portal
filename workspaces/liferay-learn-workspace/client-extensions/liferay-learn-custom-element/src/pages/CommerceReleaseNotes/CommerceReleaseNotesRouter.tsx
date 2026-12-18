@@ -8,12 +8,13 @@ import {HashRouter, Route, Routes} from 'react-router-dom';
 import ReleaseNotesOutlet from '~/components/ReleaseNotes/ReleaseNotesOutlet';
 import EmptyTab from '~/components/ReleaseNotes/components/EmptyTab/EmptyTab';
 import RedirectToHighlights from '~/components/ReleaseNotes/components/RedirectToHighlights/RedirectToHighlights';
+import routerWindow from '~/utils/routerWindow';
 
 const PRODUCT_LINES = ['7.3', '7.4'];
 
 const CommerceReleaseNotesRoutes = () => {
 	return (
-		<HashRouter>
+		<HashRouter window={routerWindow}>
 			<Routes>
 				<Route
 					element={

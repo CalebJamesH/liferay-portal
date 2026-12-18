@@ -9,10 +9,11 @@ import DXPGlassIcon from '~/assets/DXPGlassIcon';
 import ReleaseNotesOutlet from '~/components/ReleaseNotes/ReleaseNotesOutlet';
 import EmptyTab from '~/components/ReleaseNotes/components/EmptyTab/EmptyTab';
 import RedirectToHighlights from '~/components/ReleaseNotes/components/RedirectToHighlights/RedirectToHighlights';
+import routerWindow from '~/utils/routerWindow';
 
 const DXPReleaseNotesRoutes = () => {
 	return (
-		<HashRouter>
+		<HashRouter window={routerWindow}>
 			<Routes>
 				<Route
 					element={

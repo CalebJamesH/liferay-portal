@@ -4,13 +4,14 @@
  */
 
 import {HashRouter, Navigate, Route, Routes} from 'react-router-dom';
+import routerWindow from '~/utils/routerWindow';
 import DownloadView from './DownloadView/DownloadView';
 import DownloadsList from './DownloadsList/DownloadsList';
 
 import './Downloads.scss';
 
 const DownloadsRouter = () => (
-	<HashRouter>
+	<HashRouter window={routerWindow}>
 		<Routes>
 			<Route element={<DownloadsList />} index />
 

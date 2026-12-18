@@ -4,6 +4,7 @@
  */
 
 import {HashRouter, Route, Routes} from 'react-router-dom';
+import routerWindow from '~/utils/routerWindow';
 
 import SecurityVulnerabilitiesItem from './SecurityVulnerabilitiesItem/SecurityVulnerabilitiesItem';
 import SecurityVulnerabilitiesList from './SecurityVulnerabilitiesList/SecurityVulnerabilitiesList';
@@ -12,7 +13,7 @@ import './SecurityVulnerabilities.scss';
 
 const SecurityVulnerabilitiesRoutes = () => {
 	return (
-		<HashRouter>
+		<HashRouter window={routerWindow}>
 			<Routes>
 				<Route element={<SecurityVulnerabilitiesList />} path="/" />
 
