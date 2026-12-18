@@ -482,7 +482,7 @@ public class DownloadsService extends BaseService {
 		JSONObject downloadJSONObject, String fileTypeKey) {
 
 		if (Validator.isNull(fileTypeKey)) {
-			return false;
+			return true;
 		}
 
 		JSONArray fileTypesJSONArray = downloadJSONObject.getJSONArray(
