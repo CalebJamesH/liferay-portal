@@ -21,7 +21,7 @@ public class CacheConfiguration {
 	@Bean
 	public CacheManager cacheManager() {
 		CaffeineCacheManager caffeineCacheManager = new CaffeineCacheManager(
-			"affectedVersions", "issues");
+			"affectedVersions", "issueIds", "issues");
 
 		caffeineCacheManager.setCaffeine(
 			Caffeine.newBuilder(
