@@ -63,7 +63,9 @@ public class ModuleChangesService {
 				Artifact::getName
 			));
 
-		keywords = StringUtil.toLowerCase(StringUtil.trim(keywords));
+		keywords = StringUtil.replace(
+			StringUtil.toLowerCase(StringUtil.trim(keywords)), CharPool.DASH,
+			CharPool.PERIOD);
 
 		JSONArray jsonArray = new JSONArray();
 
