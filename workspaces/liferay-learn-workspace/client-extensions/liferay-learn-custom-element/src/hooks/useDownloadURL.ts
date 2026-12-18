@@ -9,6 +9,7 @@ import {ProductVersion, Release} from '~/services/rest/releaseNotes';
 
 const DOWNLOADS_URL = '/downloads';
 const GA_RELEASE_NAME = 'GA';
+const GA_TITLE_SUFFIX_PATTERN = /^( GA1| and Liferay Commerce \d+\.\d+)?$/;
 const LEGACY_PRODUCT_VERSION_KEY_PATTERN = /^7\.\d$/;
 const PAGE_SIZE = 100;
 const QUARTERLY_RELEASE_KEY_PATTERN = /^\d+-(\d{4})\.q(\d)\.(\d+)$/;
@@ -35,9 +36,8 @@ function isLegacyDownload(
 	}
 
 	return (
-		download.title === productTitle ||
-		download.title === `${productTitle} GA1` ||
-		download.title.startsWith(`${productTitle} and `)
+		download.title.startsWith(productTitle) &&
+		GA_TITLE_SUFFIX_PATTERN.test(download.title.slice(productTitle.length))
 	);
 }
 
