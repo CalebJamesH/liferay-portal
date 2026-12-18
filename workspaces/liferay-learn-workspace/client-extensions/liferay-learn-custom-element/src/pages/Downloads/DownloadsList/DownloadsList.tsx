@@ -147,7 +147,7 @@ const DownloadsList = () => {
 	return (
 		<div className="downloads">
 			<DownloadsHero title="downloads">
-				{products && (
+				{!productsError && (
 					<DownloadsFilter
 						fileTypeKey={fileType?.key ?? ''}
 						onFileTypeChange={(fileTypeKey) =>
@@ -157,7 +157,7 @@ const DownloadsList = () => {
 							})
 						}
 						onProductChange={(productKey) => {
-							const selectedProduct = products.find(
+							const selectedProduct = products?.find(
 								(product) => product.key === productKey
 							);
 
@@ -171,7 +171,7 @@ const DownloadsList = () => {
 							});
 						}}
 						product={product}
-						products={products}
+						products={products ?? []}
 					/>
 				)}
 			</DownloadsHero>
