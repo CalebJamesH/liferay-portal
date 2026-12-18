@@ -104,6 +104,8 @@
 }
 
 .autocomplete-control {
+	height: 28px;
+
 	> svg:first-child:not(.lexicon-icon) {
 		flex-shrink: 0;
 	}
