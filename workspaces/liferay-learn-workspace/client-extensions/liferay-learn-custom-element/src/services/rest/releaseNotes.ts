@@ -8,6 +8,29 @@ import {Liferay} from '~/services/liferay';
 const OAUTH2_APP = 'liferay-learn-etc-spring-boot-oaua';
 const BASE_PATH = '/release-notes';
 
+export type ChangelogResponse = {
+	items: ChangelogIssue[];
+	total: number;
+};
+
+export type ChangelogIssue = {
+	components: string[];
+	description: string;
+	key: string;
+	releases: string[];
+	summary: string;
+	url: string;
+};
+
+export type ChangelogParams = {
+	components: string[];
+	from: string;
+	keywords: string;
+	page: number;
+	pageSize: number;
+	to: string;
+};
+
 export type Release = {
 	key: string;
 	name: string;
@@ -51,6 +74,33 @@ async function fetch<T = any>(path: string): Promise<T> {
 	}
 
 	return response.json();
+}
+
+export async function getChangelog({
+	components,
+	from,
+	keywords,
+	page,
+	pageSize,
+	to,
+}: ChangelogParams): Promise<ChangelogResponse> {
+	const searchParams = new URLSearchParams({
+		from,
+		keywords,
+		page: String(page),
+		pageSize: String(pageSize),
+		to,
+	});
+
+	components.forEach((component) =>
+		searchParams.append('components', component)
+	);
+
+	return fetch(`/changelog?${searchParams.toString()}`);
+}
+
+export async function getChangelogComponents(): Promise<string[]> {
+	return fetch('/changelog/components');
 }
 
 export async function getReleases(): Promise<ProductVersion[]> {
