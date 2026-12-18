@@ -12,24 +12,19 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.time.Duration;
-import java.time.Instant;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -73,9 +68,15 @@ public class ReleaseChangelogService extends BaseService {
 				releaseNames.get(releaseKey));
 		}
 
+		List<String> componentNames = _filterComponentNames(
+			components,
+			_getJQL(
+				Collections.emptyList(), fieldName, fromReleaseKey, null,
+				productVersionJSONObject, jiraReleaseNames.keySet()));
+
 		String jql = _getJQL(
-			_filterComponentNames(components), fieldName, fromReleaseKey,
-			keywords, productVersionJSONObject, jiraReleaseNames.keySet());
+			componentNames, fieldName, fromReleaseKey, keywords,
+			productVersionJSONObject, jiraReleaseNames.keySet());
 
 		long[] issueIds = null;
 
@@ -142,36 +143,37 @@ public class ReleaseChangelogService extends BaseService {
 		);
 	}
 
-	public synchronized List<String> getComponentNames() throws Exception {
-		Instant instant = Instant.now();
+	public List<String> getComponentNames(
+			String fromReleaseKey, String toReleaseKey)
+		throws Exception {
 
-		if ((_componentNames != null) &&
-			instant.isBefore(_componentNamesExpirationInstant)) {
+		List<String> releaseKeys = _releaseNotesService.getReleaseKeys(
+			fromReleaseKey, toReleaseKey);
 
-			return _componentNames;
+		if (releaseKeys == null) {
+			return null;
 		}
 
-		try {
-			_componentNames = _getComponentNames();
-			_componentNamesExpirationInstant = instant.plus(Duration.ofDays(1));
-		}
-		catch (Exception exception) {
-			if (_componentNames == null) {
-				throw exception;
-			}
+		JSONObject productVersionJSONObject =
+			_releaseNotesService.getProductVersionJSONObject(fromReleaseKey);
 
-			if (_log.isWarnEnabled()) {
-				_log.warn("Unable to refresh Jira components", exception);
-			}
+		String fieldName = _releaseFieldNames.get(
+			productVersionJSONObject.getString("line"));
 
-			_componentNamesExpirationInstant = instant.plus(
-				Duration.ofMinutes(5));
+		Set<String> releaseFieldValues = new LinkedHashSet<>();
+
+		for (String releaseKey : releaseKeys) {
+			releaseFieldValues.add(_getReleaseFieldValue(fieldName, releaseKey));
 		}
 
-		return _componentNames;
+		return _getComponentNames(
+			_getJQL(
+				Collections.emptyList(), fieldName, fromReleaseKey, null,
+				productVersionJSONObject, releaseFieldValues));
 	}
 
-	private List<String> _filterComponentNames(Collection<String> components)
+	private List<String> _filterComponentNames(
+			Collection<String> components, String jql)
 		throws Exception {
 
 		List<String> filteredComponentNames = new ArrayList<>();
@@ -180,7 +182,7 @@ public class ReleaseChangelogService extends BaseService {
 			return filteredComponentNames;
 		}
 
-		List<String> componentNames = getComponentNames();
+		List<String> componentNames = _getComponentNames(jql);
 
 		for (String component : components) {
 			if (componentNames.contains(component)) {
@@ -307,20 +309,12 @@ public class ReleaseChangelogService extends BaseService {
 		);
 	}
 
-	private List<String> _getComponentNames() throws Exception {
+	private List<String> _getComponentNames(String jql) throws Exception {
 		Set<String> hiddenComponentNames = _getHiddenComponentNames();
-
-		JSONArray componentsJSONArray = _jiraService.getComponentsJSONArray(
-			"LPD");
 
 		List<String> componentNames = new ArrayList<>();
 
-		for (int i = 0; i < componentsJSONArray.length(); i++) {
-			JSONObject componentJSONObject = componentsJSONArray.getJSONObject(
-				i);
-
-			String componentName = componentJSONObject.getString("name");
-
+		for (String componentName : _jiraService.getComponentNames(jql)) {
 			if (!hiddenComponentNames.contains(
 					StringUtil.trim(componentName))) {
 
@@ -330,7 +324,7 @@ public class ReleaseChangelogService extends BaseService {
 
 		componentNames.sort(String.CASE_INSENSITIVE_ORDER);
 
-		return Collections.unmodifiableList(componentNames);
+		return componentNames;
 	}
 
 	private String _getReleaseFieldValue(String fieldName, String releaseKey) {
@@ -546,9 +540,6 @@ public class ReleaseChangelogService extends BaseService {
 
 	private static final String _FIELD_NAME_SUMMARY = "summary";
 
-	private static final Log _log = LogFactory.getLog(
-		ReleaseChangelogService.class);
-
 	private static final Pattern _fixPackNumberPattern = Pattern.compile(
 		"-\\D*(\\d+)$");
 	private static final Pattern _issueKeyPattern = Pattern.compile(
@@ -563,9 +554,6 @@ public class ReleaseChangelogService extends BaseService {
 		"[!\"&()*+\\-:?\\[\\\\\\]^{|}~]");
 	private static final Pattern _updateReleaseKeyPattern = Pattern.compile(
 		"7413-u(\\d+)");
-
-	private List<String> _componentNames;
-	private Instant _componentNamesExpirationInstant;
 
 	@Autowired
 	private JiraService _jiraService;
