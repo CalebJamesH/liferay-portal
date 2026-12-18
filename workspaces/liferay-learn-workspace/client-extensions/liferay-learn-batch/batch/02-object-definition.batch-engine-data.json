@@ -1697,6 +1697,30 @@
 				"en_US": "P2S3 Download File"
 			},
 			"name": "P2S3DownloadFile",
+			"objectActions": [
+				{
+					"active": true,
+					"conditionExpression": "isEmpty(size)",
+					"label": {
+						"en_US": "Learn Spring Boot Add Download File Size"
+					},
+					"name": "LearnSpringBootAddDownloadFileSize",
+					"objectActionExecutorKey": "function#liferay-learn-etc-spring-boot-object-action-download-file-size",
+					"objectActionTriggerKey": "onAfterAdd",
+					"parameters": {}
+				},
+				{
+					"active": true,
+					"conditionExpression": "isEmpty(size) || (url != oldValue(\"url\") && size == oldValue(\"size\"))",
+					"label": {
+						"en_US": "Learn Spring Boot Update Download File Size"
+					},
+					"name": "LearnSpringBootUpdateDownloadFileSize",
+					"objectActionExecutorKey": "function#liferay-learn-etc-spring-boot-object-action-download-file-size",
+					"objectActionTriggerKey": "onAfterUpdate",
+					"parameters": {}
+				}
+			],
 			"objectFields": [
 				{
 					"DBType": "String",
