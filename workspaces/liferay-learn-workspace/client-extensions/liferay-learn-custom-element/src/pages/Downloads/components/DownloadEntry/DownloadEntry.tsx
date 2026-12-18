@@ -34,7 +34,7 @@ const DownloadEntry = ({download}: DownloadEntryProps) => {
 				)}
 			</div>
 
-			<div className="d-flex downloads-entry-content flex-column flex-grow-1 min-w-0">
+			<div className="d-flex downloads-entry-content flex-column flex-grow-1">
 				<h3 className="downloads-entry-title m-0">
 					<Link
 						to={`/download/${encodeURIComponent(download.urlTitle)}`}
