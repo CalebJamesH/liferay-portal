@@ -482,6 +482,11 @@ public class ReleaseChangelogService extends BaseService {
 		return releasesJSONArray;
 	}
 
+	@Value("${liferay.learn.jira.url}")
+	private void _setJiraURL(String jiraURL) {
+		_jiraURL = jiraURL.replaceFirst("/+$", StringPool.BLANK);
+	}
+
 	private String _toJQLField(String fieldName) {
 		return "cf[" + fieldName.substring(fieldName.indexOf('_') + 1) + "]";
 	}
@@ -533,7 +538,6 @@ public class ReleaseChangelogService extends BaseService {
 	@Autowired
 	private JiraService _jiraService;
 
-	@Value("${liferay.learn.jira.url}")
 	private String _jiraURL;
 
 	@Autowired
