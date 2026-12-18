@@ -13,15 +13,11 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -69,39 +65,6 @@ public class DownloadAgreementsService extends BaseService {
 			).toUri());
 	}
 
-	public String getAgreementContent(String agreementType) throws Exception {
-		String url = _getProperty(agreementType, "url");
-
-		if (Validator.isNull(url)) {
-			return null;
-		}
-
-		Instant instant = Instant.now();
-
-		CachedContent cachedContent = _cachedContents.get(agreementType);
-
-		if ((cachedContent != null) &&
-			instant.isBefore(cachedContent._expirationInstant)) {
-
-			return cachedContent._content;
-		}
-
-		String content = get(
-			Collections.emptyMap(),
-			UriComponentsBuilder.fromUriString(
-				url
-			).queryParam(
-				"agreementVersion", _getVersion(agreementType)
-			).build(
-			).toUri());
-
-		_cachedContents.put(
-			agreementType,
-			new CachedContent(content, instant.plus(_CACHE_DURATION)));
-
-		return content;
-	}
-
 	public JSONObject getAgreementsJSONObject(long userId) throws Exception {
 		JSONObject agreementsJSONObject = new JSONObject();
 
@@ -112,8 +75,7 @@ public class DownloadAgreementsService extends BaseService {
 				).put(
 					"accepted", false
 				).put(
-					"hasContent",
-					Validator.isNotNull(_getProperty(agreementType, "url"))
+					"url", _getProperty(agreementType, "url")
 				).put(
 					"version", _getVersion(agreementType)
 				));
@@ -233,33 +195,16 @@ public class DownloadAgreementsService extends BaseService {
 		return false;
 	}
 
-	private static final Duration _CACHE_DURATION = Duration.ofHours(1);
-
 	private static final Log _log = LogFactory.getLog(
 		DownloadAgreementsService.class);
 
 	private static final List<String> _agreementTypes = List.of(
 		"esa", "evaluationEula", "studioEula");
 
-	private final Map<String, CachedContent> _cachedContents =
-		new ConcurrentHashMap<>();
-
 	@Autowired
 	private Environment _environment;
 
 	@Autowired
 	private LiferayOAuth2AccessTokenManager _liferayOAuth2AccessTokenManager;
-
-	private static class CachedContent {
-
-		private CachedContent(String content, Instant expirationInstant) {
-			_content = content;
-			_expirationInstant = expirationInstant;
-		}
-
-		private final String _content;
-		private final Instant _expirationInstant;
-
-	}
 
 }
