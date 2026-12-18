@@ -51,7 +51,7 @@ export default function getQuarterlyLinks(releaseKey: string): DownloadLink[] {
 		},
 		{
 			label: i18n.translate('changelog'),
-			url: `${LEARN_URL}/dxp-release-notes#/changelog?productVersion=7.4&from=7413-${tag}&to=7413-${tag}`,
+			url: `${LEARN_URL}/dxp-release-notes#/changelog?productVersion=${line}&from=7413-${tag}&to=7413-${tag}`,
 		},
 		{
 			label: i18n.translate('source-code'),
