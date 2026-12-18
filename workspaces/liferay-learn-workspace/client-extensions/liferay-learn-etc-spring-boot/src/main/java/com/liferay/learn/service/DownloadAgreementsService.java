@@ -7,7 +7,9 @@ package com.liferay.learn.service;
 
 import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
 import com.liferay.client.extension.util.spring.boot3.service.BaseService;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.util.CamelCaseUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -146,7 +148,9 @@ public class DownloadAgreementsService extends BaseService {
 	private String _getProperty(String agreementType, String name) {
 		return _environment.getProperty(
 			StringBundler.concat(
-				"liferay.learn.downloads.agreement.", agreementType, ".", name),
+				"liferay.learn.downloads.agreement.",
+				CamelCaseUtil.fromCamelCase(agreementType, CharPool.PERIOD), ".",
+				name),
 			"");
 	}
 
