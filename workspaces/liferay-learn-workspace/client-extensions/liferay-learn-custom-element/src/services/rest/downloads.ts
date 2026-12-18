@@ -8,6 +8,16 @@ import {Liferay} from '~/services/liferay';
 const BASE_PATH = '/downloads';
 const OAUTH2_APP = 'liferay-learn-etc-spring-boot-oaua';
 
+export type AgreementType = 'esa' | 'evaluationEula' | 'studioEula';
+
+export type Agreement = {
+	accepted: boolean;
+	url: string;
+	version: string;
+};
+
+export type Agreements = Record<AgreementType, Agreement>;
+
 export type Download = {
 	additionalNotes: string;
 	alertMessage: string;
@@ -19,6 +29,7 @@ export type Download = {
 	product: string;
 	releaseDate: string;
 	releaseKey: string;
+	requiredAgreement: AgreementType | '';
 	title: string;
 	urlTitle: string;
 };
@@ -93,14 +104,14 @@ async function getSubscriptionURL(response: Response): Promise<string> {
 	}
 }
 
-async function fetch<T = any>(path: string): Promise<T> {
+async function fetch<T = any>(path: string, init?: RequestInit): Promise<T> {
 	const oauth2Client =
 		Liferay.OAuth2Client.FromUserAgentApplication(OAUTH2_APP);
 
 	let response: Response;
 
 	try {
-		response = await oauth2Client.fetch(`${BASE_PATH}${path}`);
+		response = await oauth2Client.fetch(`${BASE_PATH}${path}`, init);
 	}
 	catch (error) {
 		if (!(error instanceof Response)) {
@@ -115,6 +126,16 @@ async function fetch<T = any>(path: string): Promise<T> {
 	}
 
 	return response.json();
+}
+
+export async function acceptAgreement(
+	agreementType: AgreementType
+): Promise<Agreements> {
+	return fetch(`/agreements/${agreementType}`, {method: 'POST'});
+}
+
+export async function getAgreements(): Promise<Agreements> {
+	return fetch('/agreements');
 }
 
 export async function getDownload(urlTitle: string): Promise<Download> {
@@ -139,4 +160,14 @@ export async function getDownloads({
 	});
 
 	return fetch(`?${searchParams.toString()}`);
+}
+
+export async function recordDownload(fileId: number): Promise<void> {
+	const oauth2Client =
+		Liferay.OAuth2Client.FromUserAgentApplication(OAUTH2_APP);
+
+	await oauth2Client.fetch(`${BASE_PATH}/files/${fileId}`, {
+		keepalive: true,
+		method: 'POST',
+	});
 }
