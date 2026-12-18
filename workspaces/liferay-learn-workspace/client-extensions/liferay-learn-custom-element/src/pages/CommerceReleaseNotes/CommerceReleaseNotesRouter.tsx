@@ -7,8 +7,10 @@ import {HashRouter, Route, Routes} from 'react-router-dom';
 
 import ReleaseNotesOutlet from '~/components/ReleaseNotes/ReleaseNotesOutlet';
 import EmptyTab from '~/components/ReleaseNotes/components/EmptyTab/EmptyTab';
+import ModuleChanges from '~/components/ReleaseNotes/components/ModuleChanges/ModuleChanges';
 import RedirectToHighlights from '~/components/ReleaseNotes/components/RedirectToHighlights/RedirectToHighlights';
 
+const OWNERS = [{label: 'commerce-artifacts', value: 'commerce'}];
 const PRODUCT_LINES = ['7.3', '7.4'];
 
 const CommerceReleaseNotesRoutes = () => {
@@ -45,12 +47,7 @@ const CommerceReleaseNotesRoutes = () => {
 					/>
 
 					<Route
-						element={
-							<EmptyTab
-								description="reference-the-bundle-or-module-version-you-should-compile-against"
-								title="module-version-changes"
-							/>
-						}
+						element={<ModuleChanges owners={OWNERS} />}
 						path="module-changes"
 					/>
 
