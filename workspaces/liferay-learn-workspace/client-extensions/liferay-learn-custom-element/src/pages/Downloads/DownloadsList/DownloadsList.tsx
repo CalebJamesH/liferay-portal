@@ -4,7 +4,7 @@
  */
 
 import {ClayPaginationBarWithBasicItems} from '@clayui/pagination-bar';
-import {useMemo, useState} from 'react';
+import {useMemo} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import useDownloadsRequest from '~/hooks/useDownloadsRequest';
 import {getDownloadProducts, getDownloads} from '~/services/rest/downloads';
@@ -22,10 +22,13 @@ import DownloadsHero from '../components/DownloadsHero/DownloadsHero';
 import DownloadsReleaseNotesCard from '../components/DownloadsReleaseNotesCard/DownloadsReleaseNotesCard';
 
 const DownloadsList = () => {
-	const [pageSize, setPageSize] = useState(paginationDeltas[0].label);
 	const [searchParams, setSearchParams] = useSearchParams();
 
 	const page = Number(searchParams.get('page')) || 1;
+	const pageSize =
+		paginationDeltas.find(
+			({label}) => label === Number(searchParams.get('pageSize'))
+		)?.label ?? paginationDeltas[0].label;
 
 	const {
 		data: products,
@@ -130,10 +133,9 @@ const DownloadsList = () => {
 					onActiveChange={(value: number) =>
 						updateSearchParams({page: String(value)})
 					}
-					onDeltaChange={(value: number) => {
-						setPageSize(value);
-						updateSearchParams({page: ''});
-					}}
+					onDeltaChange={(value: number) =>
+						updateSearchParams({page: '', pageSize: String(value)})
+					}
 					totalItems={downloads.totalCount}
 				/>
 			</>
