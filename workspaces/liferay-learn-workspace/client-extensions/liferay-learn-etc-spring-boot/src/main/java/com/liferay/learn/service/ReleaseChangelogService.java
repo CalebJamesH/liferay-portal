@@ -37,6 +37,7 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -76,8 +77,21 @@ public class ReleaseChangelogService extends BaseService {
 			_filterComponentNames(components), fieldName, fromReleaseKey,
 			keywords, productVersionJSONObject, jiraReleaseNames.keySet());
 
-		long[] issueIds = _jiraService.getIssueIds(
-			jql + _getOrderBy(fieldName));
+		long[] issueIds = null;
+
+		try {
+			issueIds = _jiraService.getIssueIds(jql + _getOrderBy(fieldName));
+		}
+		catch (WebClientResponseException.BadRequest badRequest) {
+
+			// Jira rejects a JQL that names an issue key that does not exist
+
+			if (!_isIssueKey(keywords)) {
+				throw badRequest;
+			}
+
+			issueIds = new long[0];
+		}
 
 		JSONArray itemsJSONArray = new JSONArray();
 
@@ -348,7 +362,7 @@ public class ReleaseChangelogService extends BaseService {
 		String keywords, JSONObject productVersionJSONObject,
 		Collection<String> releaseFieldValues) {
 
-		StringBundler sb = new StringBundler(18);
+		StringBundler sb = new StringBundler(20);
 
 		sb.append("project in (LPD, LPE, LPS) AND level is empty AND ");
 
@@ -402,6 +416,12 @@ public class ReleaseChangelogService extends BaseService {
 			sb.append(jqlValue);
 			sb.append(" OR description ~ ");
 			sb.append(jqlValue);
+
+			if (_isIssueKey(keywords)) {
+				sb.append(" OR key = ");
+				sb.append(_toJQLValue(StringUtil.toUpperCase(keywords.trim())));
+			}
+
 			sb.append(StringPool.CLOSE_PARENTHESIS);
 		}
 
@@ -482,6 +502,16 @@ public class ReleaseChangelogService extends BaseService {
 		return releasesJSONArray;
 	}
 
+	private boolean _isIssueKey(String keywords) {
+		if (Validator.isNull(keywords)) {
+			return false;
+		}
+
+		Matcher matcher = _issueKeyPattern.matcher(keywords.trim());
+
+		return matcher.matches();
+	}
+
 	@Value("${liferay.learn.jira.url}")
 	private void _setJiraURL(String jiraURL) {
 		_jiraURL = jiraURL.replaceFirst("/+$", StringPool.BLANK);
@@ -521,6 +551,8 @@ public class ReleaseChangelogService extends BaseService {
 
 	private static final Pattern _fixPackNumberPattern = Pattern.compile(
 		"-\\D*(\\d+)$");
+	private static final Pattern _issueKeyPattern = Pattern.compile(
+		"[A-Z][A-Z0-9]+-\\d+", Pattern.CASE_INSENSITIVE);
 	private static final Map<String, String> _releaseFieldNames = Map.of(
 		"7.0", "customfield_10206", "7.1", "customfield_10207", "7.2",
 		"customfield_10208", "7.3", "customfield_10209", "7.4",
