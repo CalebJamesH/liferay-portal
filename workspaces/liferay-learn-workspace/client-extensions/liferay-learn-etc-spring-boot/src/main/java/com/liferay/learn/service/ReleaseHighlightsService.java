@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -38,6 +39,7 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
@@ -88,6 +90,25 @@ public class ReleaseHighlightsService extends BaseService {
 		);
 	}
 
+	@Scheduled(fixedDelay = 5, timeUnit = TimeUnit.MINUTES)
+	public void refreshHighlightJSONObjects() {
+		Instant instant = Instant.now();
+
+		if (instant.isBefore(_highlightJSONObjectsExpirationInstant)) {
+			return;
+		}
+
+		try {
+			_highlightJSONObjects = _loadHighlightJSONObjects();
+
+			_highlightJSONObjectsExpirationInstant = instant.plus(
+				Duration.ofHours(1));
+		}
+		catch (Exception exception) {
+			_log.error("Unable to refresh release highlights", exception);
+		}
+	}
+
 	private String _getAuthorization() {
 		return _liferayOAuth2AccessTokenManager.getAuthorization(
 			"liferay-learn-etc-spring-boot-oahs");
@@ -96,31 +117,8 @@ public class ReleaseHighlightsService extends BaseService {
 	private synchronized Map<String, JSONObject> _getHighlightJSONObjects()
 		throws Exception {
 
-		Instant instant = Instant.now();
-
-		if ((_highlightJSONObjects != null) &&
-			instant.isBefore(_highlightJSONObjectsExpirationInstant)) {
-
-			return _highlightJSONObjects;
-		}
-
-		try {
-			_loadHighlightJSONObjects();
-
-			_highlightJSONObjectsExpirationInstant = instant.plus(
-				Duration.ofHours(1));
-		}
-		catch (Exception exception) {
-			if (_highlightJSONObjects == null) {
-				throw exception;
-			}
-
-			if (_log.isWarnEnabled()) {
-				_log.warn("Unable to refresh release highlights", exception);
-			}
-
-			_highlightJSONObjectsExpirationInstant = instant.plus(
-				Duration.ofMinutes(5));
+		if (_highlightJSONObjects == null) {
+			_highlightJSONObjects = _loadHighlightJSONObjects();
 		}
 
 		return _highlightJSONObjects;
@@ -180,7 +178,9 @@ public class ReleaseHighlightsService extends BaseService {
 		return page.getItems();
 	}
 
-	private void _loadHighlightJSONObjects() throws Exception {
+	private Map<String, JSONObject> _loadHighlightJSONObjects()
+		throws Exception {
+
 		Collection<StructuredContent> structuredContents =
 			_getStructuredContents(_getStructuredContentFolderId());
 
@@ -196,7 +196,7 @@ public class ReleaseHighlightsService extends BaseService {
 			}
 		}
 
-		_highlightJSONObjects = highlightJSONObjects;
+		return highlightJSONObjects;
 	}
 
 	private JSONObject _toJSONObject(StructuredContent structuredContent) {
@@ -231,8 +231,8 @@ public class ReleaseHighlightsService extends BaseService {
 	private static final Log _log = LogFactory.getLog(
 		ReleaseHighlightsService.class);
 
-	private Map<String, JSONObject> _highlightJSONObjects;
-	private Instant _highlightJSONObjectsExpirationInstant;
+	private volatile Map<String, JSONObject> _highlightJSONObjects;
+	private Instant _highlightJSONObjectsExpirationInstant = Instant.MIN;
 
 	@Autowired
 	private LiferayOAuth2AccessTokenManager _liferayOAuth2AccessTokenManager;
