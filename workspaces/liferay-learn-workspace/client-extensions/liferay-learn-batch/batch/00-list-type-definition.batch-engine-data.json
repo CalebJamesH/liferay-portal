@@ -11,6 +11,27 @@
 	},
 	"items": [
 		{
+			"externalReferenceCode": "P2S3_DOWNLOAD_AGREEMENT_TYPES",
+			"listTypeEntries": [
+				{
+					"externalReferenceCode": "ESA",
+					"key": "esa",
+					"name": "Enterprise Services Agreement"
+				},
+				{
+					"externalReferenceCode": "EVALUATION_EULA",
+					"key": "evaluationEula",
+					"name": "Evaluation EULA"
+				},
+				{
+					"externalReferenceCode": "STUDIO_EULA",
+					"key": "studioEula",
+					"name": "Developer Studio EULA"
+				}
+			],
+			"name": "P2S3 Download Agreement Types"
+		},
+		{
 			"externalReferenceCode": "P2S3_DOWNLOAD_FILE_TYPES",
 			"listTypeEntries": [
 				{
