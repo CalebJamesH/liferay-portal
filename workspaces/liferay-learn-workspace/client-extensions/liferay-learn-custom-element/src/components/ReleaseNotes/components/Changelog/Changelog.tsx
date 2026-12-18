@@ -42,8 +42,12 @@ const Changelog = () => {
 			(pageSize) =>
 				pageSize === Number(searchParams.get('changelogPageSize'))
 		) ?? PAGE_SIZES[0];
+
+	const {components} = useChangelogComponents({from: from.key, to: to.key});
+
 	const selectedComponents = searchParams
 		.getAll('changelogComponent')
+		.filter((component) => !components || components.includes(component))
 		.slice(0, MAX_SELECTED_COMPONENTS);
 
 	const [componentKeywords, setComponentKeywords] = useState('');
@@ -68,9 +72,11 @@ const Changelog = () => {
 		return () => clearTimeout(timeout);
 	}, [keywordsInput]);
 
-	const {components} = useChangelogComponents();
-
 	const filteredComponents = useMemo(() => {
+		if (!components) {
+			return [];
+		}
+
 		const keywords = componentKeywords.trim().toLowerCase();
 
 		if (!keywords) {
@@ -269,7 +275,7 @@ const Changelog = () => {
 						value={componentKeywords}
 					/>
 
-					{!!components.length && !componentItems.length && (
+					{!!components?.length && !componentItems.length && (
 						<p className="changelog-components-empty m-0">
 							{i18n.translate('no-results-found')}
 						</p>
