@@ -135,8 +135,12 @@ public class DownloadsService extends BaseService {
 			downloadJSONObjects.add(downloadJSONObject);
 		}
 
-		page = Math.max(page, 1);
 		pageSize = Math.min(Math.max(pageSize, 1), _MAX_PAGE_SIZE);
+
+		int lastPage = Math.max(
+			(downloadJSONObjects.size() + pageSize - 1) / pageSize, 1);
+
+		page = Math.min(Math.max(page, 1), lastPage);
 
 		int start = Math.min((page - 1) * pageSize, downloadJSONObjects.size());
 
