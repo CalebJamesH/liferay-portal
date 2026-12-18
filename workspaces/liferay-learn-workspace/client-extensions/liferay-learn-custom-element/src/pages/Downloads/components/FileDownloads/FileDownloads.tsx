@@ -5,9 +5,17 @@
 
 import ClayButton from '@clayui/button';
 import ClayIcon from '@clayui/icon';
+import {useModal} from '@clayui/modal';
 import {useId, useMemo, useState} from 'react';
-import {Download, DownloadFile} from '~/services/rest/downloads';
+import {
+	Download,
+	DownloadFile,
+	recordDownload,
+} from '~/services/rest/downloads';
 import i18n from '~/utils/I18n';
+
+import AgreementModal from '../AgreementModal/AgreementModal';
+import {useDownloadAgreements} from '~/pages/Downloads/DownloadAgreementsContext';
 
 type FileDownloadsProps = {
 	download: Download;
@@ -22,11 +30,13 @@ const getDetails = (file: DownloadFile) =>
 	].filter(({value}) => value);
 
 const FileDownloads = ({download}: FileDownloadsProps) => {
+	const {acceptAgreement, isAccepted} = useDownloadAgreements();
 	const files = useMemo(
 		() => download.fileGroups.flatMap((fileGroup) => fileGroup.files),
 		[download.fileGroups]
 	);
 	const [fileId, setFileId] = useState(files[0]?.id);
+	const {observer, onOpenChange, open} = useModal();
 	const selectId = useId();
 
 	const file = files.find((file) => file.id === fileId) ?? files[0];
@@ -35,8 +45,22 @@ const FileDownloads = ({download}: FileDownloadsProps) => {
 		return null;
 	}
 
-	const handleDownload = () => {
+	const {requiredAgreement} = download;
+
+	const startDownload = () => {
+		recordDownload(file.id).catch(() => {});
+
 		window.location.assign(file.url);
+	};
+
+	const handleDownload = () => {
+		if (requiredAgreement && !isAccepted(requiredAgreement)) {
+			onOpenChange(true);
+
+			return;
+		}
+
+		startDownload();
 	};
 
 	return (
@@ -115,6 +139,23 @@ const FileDownloads = ({download}: FileDownloadsProps) => {
 					<span className="text-break">{file.otherDetails}</span>
 				)}
 			</div>
+
+			{open && requiredAgreement && (
+				<AgreementModal
+					agreementType={requiredAgreement}
+					downloadTitle={download.title}
+					fileName={file.name}
+					observer={observer}
+					onAccept={async () => {
+						await acceptAgreement(requiredAgreement);
+
+						onOpenChange(false);
+
+						startDownload();
+					}}
+					onOpenChange={onOpenChange}
+				/>
+			)}
 		</div>
 	);
 };
