@@ -12,7 +12,9 @@ public class RoleConstants {
 
 	public static final String NAME_ADMINISTRATOR = "Administrator";
 
-	public static final String NAME_CUSTOMER = "Customer";
+	public static final String NAME_CUSTOMER = "Customers";
+
+	public static final String NAME_EMPLOYEE = "Employee";
 
 	public static final String NAME_LIFERAY_STAFF = "Liferay Staff";
 
