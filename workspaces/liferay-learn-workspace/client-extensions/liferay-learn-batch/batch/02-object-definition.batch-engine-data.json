@@ -26,6 +26,28 @@
 			"objectRelationships": [
 				{
 					"deletionType": "disassociate",
+					"externalReferenceCode": "L_USER_TO_P2S3_AGREEMENT_ACCEPTANCES",
+					"label": {
+						"en_US": "L User to P2S3 Agreement Acceptances"
+					},
+					"name": "lUserToP2S3AgreementAcceptances",
+					"objectDefinitionExternalReferenceCode1": "L_USER",
+					"objectDefinitionExternalReferenceCode2": "P2S3_AGREEMENT_ACCEPTANCE",
+					"type": "oneToMany"
+				},
+				{
+					"deletionType": "disassociate",
+					"externalReferenceCode": "L_USER_TO_P2S3_DOWNLOAD_RECORDS",
+					"label": {
+						"en_US": "L User to P2S3 Download Records"
+					},
+					"name": "lUserToP2S3DownloadRecords",
+					"objectDefinitionExternalReferenceCode1": "L_USER",
+					"objectDefinitionExternalReferenceCode2": "P2S3_DOWNLOAD_RECORD",
+					"type": "oneToMany"
+				},
+				{
+					"deletionType": "disassociate",
 					"externalReferenceCode": "L_USER_TO_P2S3_ENROLLMENTS",
 					"label": {
 						"en_US": "L User to P2S3 Enrollment"
@@ -72,6 +94,130 @@
 			},
 			"system": true,
 			"titleObjectFieldName": "id"
+		},
+		{
+			"active": true,
+			"externalReferenceCode": "P2S3_AGREEMENT_ACCEPTANCE",
+			"label": {
+				"en_US": "P2S3 Agreement Acceptance"
+			},
+			"name": "P2S3AgreementAcceptance",
+			"objectFields": [
+				{
+					"DBType": "DateTime",
+					"businessType": "DateTime",
+					"externalReferenceCode": "ACCEPTED_DATE",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"label": {
+						"en_US": "Accepted Date"
+					},
+					"localized": false,
+					"name": "acceptedDate",
+					"objectFieldSettings": [
+						{
+							"name": "timeStorage",
+							"value": "convertToUTC"
+						}
+					],
+					"readOnly": "false",
+					"required": true,
+					"state": false,
+					"type": "DateTime",
+					"unique": false
+				},
+				{
+					"DBType": "Clob",
+					"businessType": "LongText",
+					"externalReferenceCode": "ACCOUNT_NAMES",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "en_US",
+					"label": {
+						"en_US": "Account Names"
+					},
+					"localized": false,
+					"name": "accountNames",
+					"objectFieldSettings": [
+						{
+							"name": "showCounter",
+							"value": false
+						}
+					],
+					"readOnly": "false",
+					"required": false,
+					"state": false,
+					"type": "Clob",
+					"unique": false
+				},
+				{
+					"DBType": "String",
+					"businessType": "Picklist",
+					"externalReferenceCode": "AGREEMENT_TYPE",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "en_US",
+					"label": {
+						"en_US": "Agreement Type"
+					},
+					"listTypeDefinitionExternalReferenceCode": "P2S3_DOWNLOAD_AGREEMENT_TYPES",
+					"localized": false,
+					"name": "agreementType",
+					"readOnly": "false",
+					"required": true,
+					"state": false,
+					"type": "String",
+					"unique": false
+				},
+				{
+					"DBType": "String",
+					"businessType": "Text",
+					"externalReferenceCode": "LANGUAGE_ID",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "en_US",
+					"label": {
+						"en_US": "Language ID"
+					},
+					"localized": false,
+					"name": "languageId",
+					"readOnly": "false",
+					"required": false,
+					"state": false,
+					"type": "String",
+					"unique": false
+				},
+				{
+					"DBType": "String",
+					"businessType": "Text",
+					"externalReferenceCode": "VERSION",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "en_US",
+					"label": {
+						"en_US": "Version"
+					},
+					"localized": false,
+					"name": "version",
+					"readOnly": "false",
+					"required": true,
+					"state": false,
+					"type": "String",
+					"unique": false
+				}
+			],
+			"objectFolderExternalReferenceCode": "P2S3_DOWNLOADS",
+			"panelCategoryKey": "control_panel.object",
+			"pluralLabel": {
+				"en_US": "P2S3 Agreement Acceptances"
+			},
+			"portlet": true,
+			"scope": "company",
+			"status": {
+				"code": 0,
+				"label": "approved",
+				"label_i18n": "Approved"
+			}
 		},
 		{
 			"active": true,
@@ -1617,6 +1763,25 @@
 				},
 				{
 					"DBType": "String",
+					"businessType": "Picklist",
+					"externalReferenceCode": "REQUIRED_AGREEMENT",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "en_US",
+					"label": {
+						"en_US": "Required Agreement"
+					},
+					"listTypeDefinitionExternalReferenceCode": "P2S3_DOWNLOAD_AGREEMENT_TYPES",
+					"localized": false,
+					"name": "requiredAgreement",
+					"readOnly": "false",
+					"required": false,
+					"state": false,
+					"type": "String",
+					"unique": false
+				},
+				{
+					"DBType": "String",
 					"businessType": "Text",
 					"externalReferenceCode": "TITLE",
 					"indexed": true,
@@ -1965,6 +2130,123 @@
 				"label_i18n": "Approved"
 			},
 			"titleObjectFieldName": "label"
+		},
+		{
+			"active": true,
+			"externalReferenceCode": "P2S3_DOWNLOAD_RECORD",
+			"label": {
+				"en_US": "P2S3 Download Record"
+			},
+			"name": "P2S3DownloadRecord",
+			"objectFields": [
+				{
+					"DBType": "DateTime",
+					"businessType": "DateTime",
+					"externalReferenceCode": "DOWNLOADED_DATE",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"label": {
+						"en_US": "Downloaded Date"
+					},
+					"localized": false,
+					"name": "downloadedDate",
+					"objectFieldSettings": [
+						{
+							"name": "timeStorage",
+							"value": "convertToUTC"
+						}
+					],
+					"readOnly": "false",
+					"required": true,
+					"state": false,
+					"type": "DateTime",
+					"unique": false
+				},
+				{
+					"DBType": "Clob",
+					"businessType": "LongText",
+					"externalReferenceCode": "DOWNLOAD_TITLE",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "en_US",
+					"label": {
+						"en_US": "Download Title"
+					},
+					"localized": false,
+					"name": "downloadTitle",
+					"objectFieldSettings": [
+						{
+							"name": "showCounter",
+							"value": false
+						}
+					],
+					"readOnly": "false",
+					"required": true,
+					"state": false,
+					"type": "Clob",
+					"unique": false
+				},
+				{
+					"DBType": "Clob",
+					"businessType": "LongText",
+					"externalReferenceCode": "FILE_NAME",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "en_US",
+					"label": {
+						"en_US": "File Name"
+					},
+					"localized": false,
+					"name": "fileName",
+					"objectFieldSettings": [
+						{
+							"name": "showCounter",
+							"value": false
+						}
+					],
+					"readOnly": "false",
+					"required": true,
+					"state": false,
+					"type": "Clob",
+					"unique": false
+				},
+				{
+					"DBType": "Clob",
+					"businessType": "LongText",
+					"externalReferenceCode": "FILE_URL",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "en_US",
+					"label": {
+						"en_US": "File URL"
+					},
+					"localized": false,
+					"name": "fileURL",
+					"objectFieldSettings": [
+						{
+							"name": "showCounter",
+							"value": false
+						}
+					],
+					"readOnly": "false",
+					"required": true,
+					"state": false,
+					"type": "Clob",
+					"unique": false
+				}
+			],
+			"objectFolderExternalReferenceCode": "P2S3_DOWNLOADS",
+			"panelCategoryKey": "control_panel.object",
+			"pluralLabel": {
+				"en_US": "P2S3 Download Records"
+			},
+			"portlet": true,
+			"scope": "company",
+			"status": {
+				"code": 0,
+				"label": "approved",
+				"label_i18n": "Approved"
+			}
 		},
 		{
 			"active": true,
