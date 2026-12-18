@@ -6,7 +6,6 @@
 import {DownloadLink} from '~/services/rest/downloads';
 import i18n from '~/utils/I18n';
 
-const LEARN_URL = 'https://learn.liferay.com';
 const QUARTERLY_RELEASE_KEY_PATTERN = /^dxp-(\d{4})\.q(\d)\.(\d+)(-lts)?$/;
 
 function getCompatibilityMatrixURL(year: number, quarter: number) {
@@ -20,7 +19,7 @@ function getCompatibilityMatrixURL(year: number, quarter: number) {
 		}
 	}
 
-	return `${LEARN_URL}/w/dxp/self-hosted-installation-and-upgrades/reference/compatibility-matrices/${name}-compatibility-matrix`;
+	return `/w/dxp/self-hosted-installation-and-upgrades/reference/compatibility-matrices/${name}-compatibility-matrix`;
 }
 
 export default function getQuarterlyLinks(releaseKey: string): DownloadLink[] {
@@ -39,19 +38,19 @@ export default function getQuarterlyLinks(releaseKey: string): DownloadLink[] {
 	return [
 		{
 			label: i18n.translate('dxp-quarterly-release-notes-page'),
-			url: `${LEARN_URL}/release-notes/liferay-dxp/highlights?r=${line}`,
+			url: `/release-notes/liferay-dxp/highlights?r=${line}`,
 		},
 		{
 			label: i18n.translate('anatomy-of-a-quarterly-release'),
-			url: `${LEARN_URL}/w/reference/customer-portal-legacy-articles/services-and-compatibility/anatomy-of-a-quarterly-release`,
+			url: '/w/reference/customer-portal-legacy-articles/services-and-compatibility/anatomy-of-a-quarterly-release',
 		},
 		{
 			label: i18n.translate('installation-instructions'),
-			url: `${LEARN_URL}/w/dxp/self-hosted-installation-and-upgrades`,
+			url: '/w/dxp/self-hosted-installation-and-upgrades',
 		},
 		{
 			label: i18n.translate('changelog'),
-			url: `${LEARN_URL}/dxp-release-notes#/changelog?productVersion=${line}&from=7413-${tag}&to=7413-${tag}`,
+			url: `/dxp-release-notes#/changelog?productVersion=${line}&from=7413-${tag}&to=7413-${tag}`,
 		},
 		{
 			label: i18n.translate('source-code'),
