@@ -6,6 +6,7 @@ liferay-learn-etc-spring-boot-oahs:
     .serviceScheme: http
     name: Liferay Learn Etc Spring Boot OAuth Application Headless Server
     scopes:
+        -   Liferay.Headless.Admin.List.Type.everything.read
         -   Liferay.Headless.Admin.User.everything
         -   Liferay.Object.Admin.REST.everything.read
         -   c_article.everything
