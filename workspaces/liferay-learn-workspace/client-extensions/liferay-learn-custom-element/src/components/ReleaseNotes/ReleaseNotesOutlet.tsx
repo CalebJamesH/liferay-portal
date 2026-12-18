@@ -12,13 +12,13 @@ import {Release, ReleaseNotesError} from '~/services/rest/releaseNotes';
 import i18n from '~/utils/I18n';
 import getToReleaseGroups from '~/utils/getToReleaseGroups';
 
+import useDownloadURL from '~/hooks/useDownloadURL';
 import useReleaseNotesSearchParams from '~/hooks/useReleaseNotesSearchParams';
 import useReleases from '~/hooks/useReleases';
 import EmptyState from './components/EmptyState/EmptyState';
 import ReleaseComparison, {
 	ReleaseRange,
 } from './components/ReleaseComparison/ReleaseComparison';
-import Button from '../Button/Button';
 import Loading from '../Loading/Loading';
 
 import './ReleaseNotesOutlet.scss';
@@ -90,6 +90,8 @@ const ReleaseNotesOutlet = ({
 		return {fromRelease, productVersion, toRelease};
 	}, [productVersions, searchParams]);
 
+	const downloadURL = useDownloadURL(productVersions, toRelease);
+
 	const releaseRange: ReleaseRange = {
 		from: fromRelease?.key ?? '',
 		productVersion: productVersion?.key ?? '',
@@ -113,14 +115,14 @@ const ReleaseNotesOutlet = ({
 			</ul>
 
 			{toRelease && (
-				<Button
-					className="align-items-center c-gap-2 d-flex flex-shrink-0 font-weight-semi-bold px-3 py-2 release-notes-get-release"
-					onClick={() => {}}
+				<a
+					className="align-items-center btn btn-primary c-gap-2 d-flex flex-shrink-0 font-weight-semi-bold px-3 py-2 release-notes-get-release"
+					href={downloadURL}
 				>
 					{`${i18n.translate('get')} ${toRelease.name}`}
 
 					<ClayIcon symbol="arrow-right-full" />
-				</Button>
+				</a>
 			)}
 		</div>
 	);
