@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -50,12 +51,6 @@ import org.springframework.web.util.UriComponentsBuilder;
  */
 @Component
 public class DownloadsService extends BaseService {
-
-	public void clearCache() {
-		_stale = true;
-
-		_executorService.execute(this::refreshDownloadJSONObjects);
-	}
 
 	public JSONObject getDownloadFileJSONObject(long fileId) throws Exception {
 		for (JSONObject downloadJSONObject : getDownloadJSONObjects()) {
@@ -157,12 +152,6 @@ public class DownloadsService extends BaseService {
 		).put(
 			"totalCount", downloadJSONObjects.size()
 		);
-	}
-
-	public List<JSONObject> getFreshDownloadJSONObjects() throws Exception {
-		_stale = true;
-
-		return _refreshDownloadJSONObjects();
 	}
 
 	public JSONArray getProductsJSONArray() throws Exception {
@@ -328,20 +317,40 @@ public class DownloadsService extends BaseService {
 			_liferayOAuth2AccessTokenManager.getAuthorization(
 				"liferay-learn-etc-spring-boot-oahs");
 
+		CompletableFuture<List<JSONObject>>
+			fileObjectEntryJSONObjectsCompletableFuture =
+				_getObjectEntryJSONObjectsCompletableFuture(
+					authorization, "/o/c/p2s3downloadfiles", "groupName", "id",
+					"md5", "name", "otherDetails", "priority",
+					"r_p2s3DownloadToP2S3DownloadFiles_c_p2s3DownloadId",
+					"sha1", "sha512", "size", "url");
+		CompletableFuture<List<JSONObject>>
+			linkObjectEntryJSONObjectsCompletableFuture =
+				_getObjectEntryJSONObjectsCompletableFuture(
+					authorization, "/o/c/p2s3downloadlinks", "id", "label",
+					"priority",
+					"r_p2s3DownloadToP2S3DownloadLinks_c_p2s3DownloadId",
+					"url");
+		CompletableFuture<List<JSONObject>>
+			objectEntryJSONObjectsCompletableFuture =
+				_getObjectEntryJSONObjectsCompletableFuture(
+					authorization, "/o/c/p2s3downloads", "additionalNotes",
+					"alertMessage", "downloadNumber", "fileTypes", "id",
+					"product", "releaseDate", "releaseKey", "title", "urlTitle");
+
 		Map<Long, List<JSONObject>> fileObjectEntryJSONObjects =
 			_getObjectEntryJSONObjectsMap(
-				authorization, "/o/c/p2s3downloadfiles",
+				fileObjectEntryJSONObjectsCompletableFuture.join(),
 				"r_p2s3DownloadToP2S3DownloadFiles_c_p2s3DownloadId");
 		Map<Long, List<JSONObject>> linkObjectEntryJSONObjects =
 			_getObjectEntryJSONObjectsMap(
-				authorization, "/o/c/p2s3downloadlinks",
+				linkObjectEntryJSONObjectsCompletableFuture.join(),
 				"r_p2s3DownloadToP2S3DownloadLinks_c_p2s3DownloadId");
 
 		List<JSONObject> downloadJSONObjects = new ArrayList<>();
 
 		for (JSONObject objectEntryJSONObject :
-				_getObjectEntryJSONObjects(
-					authorization, "/o/c/p2s3downloads")) {
+				objectEntryJSONObjectsCompletableFuture.join()) {
 
 			long id = objectEntryJSONObject.getLong("id");
 
@@ -360,50 +369,71 @@ public class DownloadsService extends BaseService {
 	}
 
 	private List<JSONObject> _getObjectEntryJSONObjects(
-			String authorization, String path)
-		throws Exception {
+		List<CompletableFuture<JSONObject>> pageJSONObjectCompletableFutures) {
 
 		List<JSONObject> objectEntryJSONObjects = new ArrayList<>();
 
-		for (int page = 1;; page++) {
-			String json = get(
-				authorization,
-				UriComponentsBuilder.fromPath(
-					path
-				).queryParam(
-					"page", page
-				).queryParam(
-					"pageSize", _OBJECT_ENTRIES_PAGE_SIZE
-				).build(
-				).toUri());
+		for (CompletableFuture<JSONObject> pageJSONObjectCompletableFuture :
+				pageJSONObjectCompletableFutures) {
 
-			if (json == null) {
-				throw new Exception("Unable to get " + path);
-			}
+			JSONObject pageJSONObject = pageJSONObjectCompletableFuture.join();
 
-			JSONObject jsonObject = new JSONObject(json);
-
-			JSONArray itemsJSONArray = jsonObject.getJSONArray("items");
+			JSONArray itemsJSONArray = pageJSONObject.getJSONArray("items");
 
 			for (int i = 0; i < itemsJSONArray.length(); i++) {
 				objectEntryJSONObjects.add(itemsJSONArray.getJSONObject(i));
 			}
-
-			if (jsonObject.optInt("lastPage", page) <= page) {
-				return objectEntryJSONObjects;
-			}
 		}
+
+		return objectEntryJSONObjects;
+	}
+
+	private CompletableFuture<List<JSONObject>>
+		_getObjectEntryJSONObjectsCompletableFuture(
+			String authorization, String fields, JSONObject pageJSONObject,
+			String path) {
+
+		List<CompletableFuture<JSONObject>> pageJSONObjectCompletableFutures =
+			new ArrayList<>();
+
+		pageJSONObjectCompletableFutures.add(
+			CompletableFuture.completedFuture(pageJSONObject));
+
+		int lastPage = pageJSONObject.optInt("lastPage", 1);
+
+		for (int page = 2; page <= lastPage; page++) {
+			pageJSONObjectCompletableFutures.add(
+				_getPageJSONObjectCompletableFuture(
+					authorization, fields, page, path));
+		}
+
+		return CompletableFuture.allOf(
+			pageJSONObjectCompletableFutures.toArray(
+				new CompletableFuture<?>[0])
+		).thenApply(
+			unused -> _getObjectEntryJSONObjects(
+				pageJSONObjectCompletableFutures));
+	}
+
+	private CompletableFuture<List<JSONObject>>
+		_getObjectEntryJSONObjectsCompletableFuture(
+			String authorization, String path, String... fieldNames) {
+
+		String fields = String.join(",", fieldNames);
+
+		return _getPageJSONObjectCompletableFuture(
+			authorization, fields, 1, path
+		).thenCompose(
+			pageJSONObject -> _getObjectEntryJSONObjectsCompletableFuture(
+				authorization, fields, pageJSONObject, path));
 	}
 
 	private Map<Long, List<JSONObject>> _getObjectEntryJSONObjectsMap(
-			String authorization, String path, String relationshipFieldName)
-		throws Exception {
+		List<JSONObject> objectEntryJSONObjects, String relationshipFieldName) {
 
 		Map<Long, List<JSONObject>> objectEntryJSONObjectsMap = new HashMap<>();
 
-		for (JSONObject objectEntryJSONObject :
-				_getObjectEntryJSONObjects(authorization, path)) {
-
+		for (JSONObject objectEntryJSONObject : objectEntryJSONObjects) {
 			long downloadId = objectEntryJSONObject.optLong(
 				relationshipFieldName);
 
@@ -411,14 +441,41 @@ public class DownloadsService extends BaseService {
 				continue;
 			}
 
-			List<JSONObject> objectEntryJSONObjects =
+			List<JSONObject> downloadObjectEntryJSONObjects =
 				objectEntryJSONObjectsMap.computeIfAbsent(
 					downloadId, key -> new ArrayList<>());
 
-			objectEntryJSONObjects.add(objectEntryJSONObject);
+			downloadObjectEntryJSONObjects.add(objectEntryJSONObject);
 		}
 
 		return objectEntryJSONObjectsMap;
+	}
+
+	private CompletableFuture<JSONObject> _getPageJSONObjectCompletableFuture(
+		String authorization, String fields, int page, String path) {
+
+		return CompletableFuture.supplyAsync(
+			() -> {
+				String json = get(
+					authorization,
+					UriComponentsBuilder.fromPath(
+						path
+					).queryParam(
+						"fields", fields
+					).queryParam(
+						"page", page
+					).queryParam(
+						"pageSize", _OBJECT_ENTRIES_PAGE_SIZE
+					).build(
+					).toUri());
+
+				if (json == null) {
+					throw new IllegalStateException("Unable to get " + path);
+				}
+
+				return new JSONObject(json);
+			},
+			_executorService);
 	}
 
 	private boolean _hasFileType(
@@ -445,13 +502,11 @@ public class DownloadsService extends BaseService {
 
 		Instant instant = Instant.now();
 
-		if ((_downloadJSONObjects != null) && !_stale &&
+		if ((_downloadJSONObjects != null) &&
 			instant.isBefore(_downloadsExpirationInstant)) {
 
 			return _downloadJSONObjects;
 		}
-
-		_stale = false;
 
 		try {
 			_downloadJSONObjects = _getObjectEntriesDownloadJSONObjects();
@@ -506,7 +561,7 @@ public class DownloadsService extends BaseService {
 	private volatile List<JSONObject> _downloadJSONObjects;
 	private volatile Instant _downloadsExpirationInstant;
 	private final ExecutorService _executorService =
-		Executors.newSingleThreadExecutor();
+		Executors.newFixedThreadPool(8);
 
 	@Value("${liferay.learn.downloads.file.url}")
 	private String _fileURL;
@@ -515,6 +570,5 @@ public class DownloadsService extends BaseService {
 	private LiferayOAuth2AccessTokenManager _liferayOAuth2AccessTokenManager;
 
 	private volatile JSONArray _productsJSONArray;
-	private volatile boolean _stale;
 
 }
