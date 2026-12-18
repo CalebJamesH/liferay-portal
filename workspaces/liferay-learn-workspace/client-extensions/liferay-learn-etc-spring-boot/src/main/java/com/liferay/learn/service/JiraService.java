@@ -9,13 +9,20 @@ import com.liferay.client.extension.util.spring.boot3.service.BaseService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -48,7 +55,9 @@ public class JiraService extends BaseService {
 	public void evictAffectedVersionsCache() throws Exception {
 	}
 
-	@CacheEvict(allEntries = true, value = {"issueIds", "issues"})
+	@CacheEvict(
+		allEntries = true, value = {"componentNames", "issueIds", "issues"}
+	)
 	@Scheduled(
 		cron = "${liferay.learn.jira.service.issues.cache.eviction.cron}"
 	)
@@ -119,19 +128,66 @@ public class JiraService extends BaseService {
 		return null;
 	}
 
-	public JSONArray getComponentsJSONArray(String projectKey)
-		throws Exception {
+	@Cacheable("componentNames")
+	public Set<String> getComponentNames(String jql) throws Exception {
+		long[] issueIds = getIssueIds(jql);
 
-		return new JSONArray(
-			get(
-				_getCredentials(),
-				UriComponentsBuilder.fromUriString(
-					StringBundler.concat(
-						_jiraURL, _URL_REST_API_3,
-						"/project/{projectKey}/components")
-				).buildAndExpand(
-					projectKey
-				).toUri()));
+		List<Callable<JSONObject>> callables = new ArrayList<>();
+
+		for (int i = 0; i < issueIds.length; i += _COMPONENT_NAMES_PAGE_SIZE) {
+			long[] pageIssueIds = Arrays.copyOfRange(
+				issueIds, i,
+				Math.min(i + _COMPONENT_NAMES_PAGE_SIZE, issueIds.length));
+
+			callables.add(
+				() -> searchJSONObject(
+					null,
+					"id in (" + StringUtil.merge(pageIssueIds, ", ") + ")",
+					pageIssueIds.length, null, _FIELD_COMPONENTS));
+		}
+
+		Set<String> componentNames = new HashSet<>();
+
+		ExecutorService executorService = Executors.newFixedThreadPool(
+			_COMPONENT_NAMES_THREAD_COUNT);
+
+		try {
+			List<Future<JSONObject>> futures = executorService.invokeAll(
+				callables);
+
+			for (Future<JSONObject> future : futures) {
+				JSONObject searchJSONObject = future.get();
+
+				JSONArray issuesJSONArray = searchJSONObject.getJSONArray(
+					"issues");
+
+				for (int i = 0; i < issuesJSONArray.length(); i++) {
+					JSONObject issueJSONObject = issuesJSONArray.getJSONObject(i);
+
+					JSONObject fieldsJSONObject = issueJSONObject.getJSONObject(
+						"fields");
+
+					JSONArray componentsJSONArray =
+						fieldsJSONObject.optJSONArray(_FIELD_COMPONENTS);
+
+					if (componentsJSONArray == null) {
+						continue;
+					}
+
+					for (int j = 0; j < componentsJSONArray.length(); j++) {
+						JSONObject componentJSONObject =
+							componentsJSONArray.getJSONObject(j);
+
+						componentNames.add(componentJSONObject.getString("name"));
+					}
+				}
+			}
+		}
+		finally {
+			executorService.shutdownNow();
+		}
+
+		return componentNames;
 	}
 
 	@Cacheable("issueIds")
@@ -560,6 +616,10 @@ public class JiraService extends BaseService {
 			"key", issueJSONObject.getString(_FIELD_ISSUE_KEY)
 		);
 	}
+
+	private static final int _COMPONENT_NAMES_PAGE_SIZE = 100;
+
+	private static final int _COMPONENT_NAMES_THREAD_COUNT = 8;
 
 	private static final String _FIELD_COMPONENTS = "components";
 
