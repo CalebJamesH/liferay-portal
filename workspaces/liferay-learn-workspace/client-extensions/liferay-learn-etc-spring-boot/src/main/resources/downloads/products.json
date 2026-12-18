@@ -304,11 +304,6 @@
 				"name": "Fix Packs"
 			},
 			{
-				"key": "plugins",
-				"legacyAssetCategoryId": 118191099,
-				"name": "Plugins"
-			},
-			{
 				"key": "productServicePacks",
 				"legacyAssetCategoryId": 118191095,
 				"name": "Product/Service Packs"
