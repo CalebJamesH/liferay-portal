@@ -126,7 +126,7 @@ const DownloadsList = () => {
 				</ul>
 
 				<ClayPaginationBarWithBasicItems
-					active={page}
+					active={downloads.page}
 					activeDelta={pageSize}
 					deltas={paginationDeltas}
 					labels={paginationLabels}
