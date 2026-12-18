@@ -9,6 +9,12 @@ import DXPGlassIcon from '~/assets/DXPGlassIcon';
 import ReleaseNotesOutlet from '~/components/ReleaseNotes/ReleaseNotesOutlet';
 import EmptyTab from '~/components/ReleaseNotes/components/EmptyTab/EmptyTab';
 import RedirectToHighlights from '~/components/ReleaseNotes/components/RedirectToHighlights/RedirectToHighlights';
+import ModuleChanges from '~/components/ReleaseNotes/components/ModuleChanges/ModuleChanges';
+
+const OWNERS = [
+	{label: 'liferay-artifacts', value: 'liferay'},
+	{label: 'third-party-libraries', value: 'third-party'},
+];
 
 const DXPReleaseNotesRoutes = () => {
 	return (
@@ -44,12 +50,7 @@ const DXPReleaseNotesRoutes = () => {
 					/>
 
 					<Route
-						element={
-							<EmptyTab
-								description="reference-the-bundle-or-module-version-you-should-compile-against"
-								title="module-version-changes"
-							/>
-						}
+						element={<ModuleChanges owners={OWNERS} />}
 						path="module-changes"
 					/>
 
