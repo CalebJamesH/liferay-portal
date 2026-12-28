@@ -9,11 +9,16 @@ import com.liferay.client.extension.util.spring.boot3.BaseRestController;
 import com.liferay.learn.service.LinkedEmailService;
 import com.liferay.portal.kernel.util.GetterUtil;
 
-import java.util.Collections;
+import java.util.Map;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -34,7 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class LinkedEmailRestController extends BaseRestController {
 
 	@DeleteMapping("/{linkedEmailId}")
-	public ResponseEntity<Object> deleteLinkedEmail(
+	public ResponseEntity<String> deleteLinkedEmail(
 			@AuthenticationPrincipal Jwt jwt, @PathVariable long linkedEmailId)
 		throws Exception {
 
@@ -44,28 +49,29 @@ public class LinkedEmailRestController extends BaseRestController {
 	}
 
 	@GetMapping
-	public ResponseEntity<Object> getLinkedEmails(
+	public ResponseEntity<String> getLinkedEmails(
 		@AuthenticationPrincipal Jwt jwt) {
 
-		return ResponseEntity.ok(
-			_linkedEmailService.getLinkedEmailsJSONArray(
-				_getUserId(jwt)
-			).toList());
+		JSONArray jsonArray = _linkedEmailService.getLinkedEmailsJSONArray(
+			_getUserId(jwt));
+
+		return new ResponseEntity<>(jsonArray.toString(), HttpStatus.OK);
 	}
 
-	@ExceptionHandler(LinkedEmailService.LinkedEmailException.class)
-	public ResponseEntity<Object> handleLinkedEmailException(
-		LinkedEmailService.LinkedEmailException linkedEmailException) {
+	@ExceptionHandler(Exception.class)
+	public ResponseEntity<String> handleException(Exception exception) {
+		_log.error(exception);
 
-		return ResponseEntity.status(
-			linkedEmailException.getHttpStatus()
-		).body(
-			Collections.singletonMap("error", linkedEmailException.getMessage())
-		);
+		return new ResponseEntity<>(
+			new JSONObject(
+			).put(
+				"error", exception.getMessage()
+			).toString(),
+			HttpStatus.INTERNAL_SERVER_ERROR);
 	}
 
 	@PostMapping("/codes")
-	public ResponseEntity<Object> postCode(
+	public ResponseEntity<String> postCode(
 			@AuthenticationPrincipal Jwt jwt, @RequestBody String json)
 		throws Exception {
 
@@ -74,11 +80,11 @@ public class LinkedEmailRestController extends BaseRestController {
 		_linkedEmailService.sendCode(
 			jsonObject.optString("emailAddress"), _getUserId(jwt));
 
-		return ResponseEntity.ok(Collections.emptyMap());
+		return new ResponseEntity<>(HttpStatus.OK);
 	}
 
 	@PostMapping
-	public ResponseEntity<Object> postLinkedEmail(
+	public ResponseEntity<String> postLinkedEmail(
 			@AuthenticationPrincipal Jwt jwt, @RequestBody String json)
 		throws Exception {
 
@@ -92,12 +98,13 @@ public class LinkedEmailRestController extends BaseRestController {
 	}
 
 	private long _getUserId(Jwt jwt) {
-		return GetterUtil.getLong(
-			jwt.getClaims(
-			).get(
-				"sub"
-			));
+		Map<String, Object> claims = jwt.getClaims();
+
+		return GetterUtil.getLong(claims.get("sub"));
 	}
+
+	private static final Log _log = LogFactory.getLog(
+		LinkedEmailRestController.class);
 
 	@Autowired
 	private LinkedEmailService _linkedEmailService;
