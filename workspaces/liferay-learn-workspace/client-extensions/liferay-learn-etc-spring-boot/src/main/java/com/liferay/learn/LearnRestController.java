@@ -171,7 +171,7 @@ public class LearnRestController extends BaseRestController {
 
 	@GetMapping("/my-certifications")
 	@ResponseBody
-	public ResponseEntity<Object> getMyCertifications(
+	public ResponseEntity<String> getMyCertifications(
 		@AuthenticationPrincipal Jwt jwt) {
 
 		if (jwt == null) {
@@ -204,7 +204,7 @@ public class LearnRestController extends BaseRestController {
 					).toUri())
 			).getJSONArray(
 				"items"
-			).toList(),
+			).toString(),
 			HttpStatus.OK);
 	}
 
