@@ -13,9 +13,6 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.net.URI;
 
-import java.nio.charset.StandardCharsets;
-
-import java.security.MessageDigest;
 import java.security.SecureRandom;
 
 import java.time.Duration;
@@ -29,7 +26,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -40,7 +36,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class LinkedEmailService extends BaseService {
 
 	public void deleteLinkedEmail(long linkedEmailId, long userId)
-		throws LinkedEmailException {
+		throws Exception {
 
 		JSONArray jsonArray = getLinkedEmailsJSONArray(userId);
 
@@ -54,7 +50,7 @@ public class LinkedEmailService extends BaseService {
 			}
 		}
 
-		throw new LinkedEmailException(HttpStatus.NOT_FOUND, "not-found");
+		throw new Exception("not-found");
 	}
 
 	public String getEmailAddress(long userId) {
@@ -79,11 +75,8 @@ public class LinkedEmailService extends BaseService {
 			"/o/c/p2s3linkedemails");
 	}
 
-	// The number of attempts and codes must be counted one request at a time.
-	// Otherwise, parallel requests could get around the limits.
-
 	public synchronized void sendCode(String emailAddress, long userId)
-		throws LinkedEmailException {
+		throws Exception {
 
 		emailAddress = _normalize(emailAddress);
 
@@ -99,8 +92,7 @@ public class LinkedEmailService extends BaseService {
 			"/o/c/p2s3linkedemailcodes");
 
 		if (jsonArray.length() >= _MAX_CODES_PER_HOUR) {
-			throw new LinkedEmailException(
-				HttpStatus.TOO_MANY_REQUESTS, "too-many-codes");
+			throw new Exception("too-many-codes");
 		}
 
 		post(
@@ -120,7 +112,7 @@ public class LinkedEmailService extends BaseService {
 
 	public synchronized void verifyCode(
 			String code, String emailAddress, long userId)
-		throws LinkedEmailException {
+		throws Exception {
 
 		emailAddress = _normalize(emailAddress);
 
@@ -129,18 +121,22 @@ public class LinkedEmailService extends BaseService {
 		JSONObject codeJSONObject = _getLatestCodeJSONObject(
 			emailAddress, userId);
 
-		if ((codeJSONObject == null) ||
-			_isOlderThan(Duration.ofMinutes(15), codeJSONObject)) {
+		Instant instant = Instant.now(
+		).minus(
+			Duration.ofMinutes(15)
+		);
 
-			throw new LinkedEmailException(
-				HttpStatus.BAD_REQUEST, "code-expired");
+		if ((codeJSONObject == null) ||
+			instant.isAfter(
+				Instant.parse(codeJSONObject.getString("dateCreated")))) {
+
+			throw new Exception("code-expired");
 		}
 
 		int attempts = codeJSONObject.getInt("attempts");
 
 		if (attempts >= _MAX_ATTEMPTS) {
-			throw new LinkedEmailException(
-				HttpStatus.TOO_MANY_REQUESTS, "too-many-attempts");
+			throw new Exception("too-many-attempts");
 		}
 
 		String path =
@@ -154,21 +150,16 @@ public class LinkedEmailService extends BaseService {
 			).toString(),
 			_toURI(path));
 
-		if (!_equals(code, codeJSONObject.getString("code"))) {
-			throw new LinkedEmailException(
-				HttpStatus.BAD_REQUEST, "code-wrong");
+		if (!code.equals(codeJSONObject.getString("code"))) {
+			throw new Exception("code-wrong");
 		}
-
-		// Only someone who owns the address can learn that it is linked to
-		// another account
 
 		JSONArray jsonArray = _getItemsJSONArray(
 			"id", "emailAddress eq '" + _escape(emailAddress) + "'",
 			"/o/c/p2s3linkedemails");
 
 		if (!jsonArray.isEmpty()) {
-			throw new LinkedEmailException(
-				HttpStatus.CONFLICT, "linked-to-another-account");
+			throw new Exception("linked-to-another-account");
 		}
 
 		post(
@@ -182,22 +173,6 @@ public class LinkedEmailService extends BaseService {
 			_toURI("/o/c/p2s3linkedemails"));
 
 		_delete(path);
-	}
-
-	public static class LinkedEmailException extends Exception {
-
-		public LinkedEmailException(HttpStatus httpStatus, String key) {
-			super(key);
-
-			_httpStatus = httpStatus;
-		}
-
-		public HttpStatus getHttpStatus() {
-			return _httpStatus;
-		}
-
-		private final HttpStatus _httpStatus;
-
 	}
 
 	private void _delete(String path) {
@@ -220,18 +195,6 @@ public class LinkedEmailService extends BaseService {
 
 			_delete("/o/c/p2s3linkedemailcodes/" + jsonObject.getLong("id"));
 		}
-	}
-
-	private boolean _equals(String string1, String string2) {
-		if (string1 == null) {
-			return false;
-		}
-
-		string1 = string1.trim();
-
-		return MessageDigest.isEqual(
-			string1.getBytes(StandardCharsets.UTF_8),
-			string2.getBytes(StandardCharsets.UTF_8));
 	}
 
 	private String _escape(String value) {
@@ -276,29 +239,22 @@ public class LinkedEmailService extends BaseService {
 				_escape(emailAddress), "'"),
 			"/o/c/p2s3linkedemailcodes");
 
+		Instant latestInstant = Instant.MIN;
 		JSONObject latestJSONObject = null;
 
 		for (int i = 0; i < jsonArray.length(); i++) {
 			JSONObject jsonObject = jsonArray.getJSONObject(i);
 
-			if ((latestJSONObject == null) ||
-				(jsonObject.getLong("id") > latestJSONObject.getLong("id"))) {
+			Instant instant = Instant.parse(
+				jsonObject.getString("dateCreated"));
 
+			if (instant.isAfter(latestInstant)) {
+				latestInstant = instant;
 				latestJSONObject = jsonObject;
 			}
 		}
 
 		return latestJSONObject;
-	}
-
-	private boolean _isOlderThan(Duration duration, JSONObject jsonObject) {
-		Instant instant = Instant.parse(jsonObject.getString("dateCreated"));
-
-		return instant.plus(
-			duration
-		).isBefore(
-			Instant.now()
-		);
 	}
 
 	private String _normalize(String emailAddress) {
@@ -316,14 +272,11 @@ public class LinkedEmailService extends BaseService {
 		).toUri();
 	}
 
-	private void _validate(String emailAddress, long userId)
-		throws LinkedEmailException {
-
+	private void _validate(String emailAddress, long userId) throws Exception {
 		if ((emailAddress.length() > 254) ||
 			!Validator.isEmailAddress(emailAddress)) {
 
-			throw new LinkedEmailException(
-				HttpStatus.BAD_REQUEST, "email-invalid");
+			throw new Exception("email-invalid");
 		}
 
 		List<String> emailAddresses = new ArrayList<>();
@@ -340,13 +293,11 @@ public class LinkedEmailService extends BaseService {
 		}
 
 		if (emailAddresses.contains(emailAddress)) {
-			throw new LinkedEmailException(
-				HttpStatus.CONFLICT, "already-linked");
+			throw new Exception("already-linked");
 		}
 
 		if (jsonArray.length() >= _MAX_LINKED_EMAILS) {
-			throw new LinkedEmailException(
-				HttpStatus.CONFLICT, "too-many-emails");
+			throw new Exception("too-many-emails");
 		}
 	}
 
