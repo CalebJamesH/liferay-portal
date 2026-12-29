@@ -10,12 +10,11 @@ import com.google.auth.oauth2.GoogleCredentials;
 
 import com.liferay.client.extension.util.spring.boot3.BaseRestController;
 import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
-import com.liferay.learn.service.LinkedEmailService;
+import com.liferay.learn.service.ExamResultService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.io.ByteArrayInputStream;
@@ -27,9 +26,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -180,32 +176,10 @@ public class LearnRestController extends BaseRestController {
 
 		Map<String, Object> claims = jwt.getClaims();
 
-		return new ResponseEntity<>(
-			new JSONObject(
-				get(
-					_getAuthorization(),
-					UriComponentsBuilder.fromPath(
-						"/o/c/p2s3examresults"
-					).queryParam(
-						"fields",
-						"date,emailAddress,firstName,id,lastName,result," +
-							"testName"
-					).queryParam(
-						"filter", "{filter}"
-					).queryParam(
-						"pageSize", "500"
-					).encode(
-					).buildAndExpand(
-						StringBundler.concat(
-							"emailAddress in (",
-							_getEmailAddressesFilterString(
-								GetterUtil.getLong(claims.get("sub"))),
-							") and result eq 'pass'")
-					).toUri())
-			).getJSONArray(
-				"items"
-			).toString(),
-			HttpStatus.OK);
+		JSONArray jsonArray = _examResultService.getPassedExamResultsJSONArray(
+			GetterUtil.getLong(claims.get("sub")));
+
+		return new ResponseEntity<>(jsonArray.toString(), HttpStatus.OK);
 	}
 
 	@GetMapping("/{quizId}/questions")
@@ -307,34 +281,6 @@ public class LearnRestController extends BaseRestController {
 	private String _getAuthorization() {
 		return _liferayOAuth2AccessTokenManager.getAuthorization(
 			"liferay-learn-etc-spring-boot-oahs");
-	}
-
-	private String _getEmailAddressesFilterString(long userId) {
-		List<String> emailAddresses = new ArrayList<>();
-
-		emailAddresses.add(_linkedEmailService.getEmailAddress(userId));
-
-		try {
-			JSONArray jsonArray = _linkedEmailService.getLinkedEmailsJSONArray(
-				userId);
-
-			for (int i = 0; i < jsonArray.length(); i++) {
-				JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-				emailAddresses.add(jsonObject.getString("emailAddress"));
-			}
-		}
-		catch (Exception exception) {
-			_log.error(
-				"Unable to get the linked emails of user " + userId, exception);
-		}
-
-		return StringUtil.merge(
-			TransformUtil.transform(
-				emailAddresses,
-				emailAddress ->
-					"'" + StringUtil.replace(emailAddress, '\'', "''") + "'"),
-			", ");
 	}
 
 	private String _getGoogleAccessToken() throws Exception {
@@ -599,16 +545,13 @@ public class LearnRestController extends BaseRestController {
 		).build();
 	}
 
-	private static final Log _log = LogFactory.getLog(
-		LearnRestController.class);
+	@Autowired
+	private ExamResultService _examResultService;
 
 	@Value("${liferay.learn.google.credentials}")
 	private String _googleCredentials;
 
 	@Autowired
 	private LiferayOAuth2AccessTokenManager _liferayOAuth2AccessTokenManager;
-
-	@Autowired
-	private LinkedEmailService _linkedEmailService;
 
 }
