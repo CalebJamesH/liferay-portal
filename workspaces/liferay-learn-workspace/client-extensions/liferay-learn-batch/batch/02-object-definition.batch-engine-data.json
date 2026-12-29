@@ -47,6 +47,17 @@
 					"type": "oneToMany"
 				},
 				{
+					"deletionType": "cascade",
+					"externalReferenceCode": "L_USER_TO_P2S3_PUBLIC_PROFILES",
+					"label": {
+						"en_US": "L User to P2S3 Public Profiles"
+					},
+					"name": "lUserToP2S3PublicProfiles",
+					"objectDefinitionExternalReferenceCode1": "L_USER",
+					"objectDefinitionExternalReferenceCode2": "P2S3_PUBLIC_PROFILE",
+					"type": "oneToMany"
+				},
+				{
 					"deletionType": "disassociate",
 					"externalReferenceCode": "L_USER_TO_P2S3_QUIZ_RESULTS",
 					"label": {
@@ -3954,6 +3965,130 @@
 				"label_i18n": "Approved"
 			},
 			"titleObjectFieldName": "title"
+		},
+		{
+			"active": true,
+			"enableCategorization": false,
+			"externalReferenceCode": "P2S3_PUBLIC_PROFILE",
+			"label": {
+				"en_US": "P2S3 Public Profile"
+			},
+			"name": "P2S3PublicProfile",
+			"objectFields": [
+				{
+					"DBType": "Boolean",
+					"businessType": "Boolean",
+					"externalReferenceCode": "SHOW_BADGES",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"label": {
+						"en_US": "Show Badges"
+					},
+					"localized": false,
+					"name": "showBadges",
+					"readOnly": "false",
+					"required": false,
+					"state": false,
+					"type": "Boolean",
+					"unique": false
+				},
+				{
+					"DBType": "Boolean",
+					"businessType": "Boolean",
+					"externalReferenceCode": "SHOW_CERTIFICATIONS",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"label": {
+						"en_US": "Show Certifications"
+					},
+					"localized": false,
+					"name": "showCertifications",
+					"readOnly": "false",
+					"required": false,
+					"state": false,
+					"type": "Boolean",
+					"unique": false
+				},
+				{
+					"DBType": "Boolean",
+					"businessType": "Boolean",
+					"externalReferenceCode": "SHOW_COMPLETED_COURSES",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"label": {
+						"en_US": "Show Completed Courses"
+					},
+					"localized": false,
+					"name": "showCompletedCourses",
+					"readOnly": "false",
+					"required": false,
+					"state": false,
+					"type": "Boolean",
+					"unique": false
+				},
+				{
+					"DBType": "Boolean",
+					"businessType": "Boolean",
+					"externalReferenceCode": "SHOW_COMPLETED_LEARNING_PATHS",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"label": {
+						"en_US": "Show Completed Learning Paths"
+					},
+					"localized": false,
+					"name": "showCompletedLearningPaths",
+					"readOnly": "false",
+					"required": false,
+					"state": false,
+					"type": "Boolean",
+					"unique": false
+				},
+				{
+					"DBType": "Boolean",
+					"businessType": "Boolean",
+					"externalReferenceCode": "SHOW_EMAIL_ADDRESS",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"label": {
+						"en_US": "Show E-mail Address"
+					},
+					"localized": false,
+					"name": "showEmailAddress",
+					"readOnly": "false",
+					"required": false,
+					"state": false,
+					"type": "Boolean",
+					"unique": false
+				},
+				{
+					"DBType": "Boolean",
+					"businessType": "Boolean",
+					"externalReferenceCode": "VISIBLE",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"label": {
+						"en_US": "Visible"
+					},
+					"localized": false,
+					"name": "visible",
+					"readOnly": "false",
+					"required": false,
+					"state": false,
+					"type": "Boolean",
+					"unique": false
+				}
+			],
+			"objectFolderExternalReferenceCode": "P2S3_LEARNING_MANAGEMENT_SYSTEM",
+			"pluralLabel": {
+				"en_US": "P2S3 Public Profiles"
+			},
+			"portlet": true,
+			"scope": "company",
+			"status": {
+				"code": 0,
+				"label": "approved",
+				"label_i18n": "Approved"
+			}
 		},
 		{
 			"active": true,
