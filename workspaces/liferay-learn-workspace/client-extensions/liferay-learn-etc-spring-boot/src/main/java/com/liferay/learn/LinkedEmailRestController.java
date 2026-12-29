@@ -70,19 +70,6 @@ public class LinkedEmailRestController extends BaseRestController {
 			HttpStatus.INTERNAL_SERVER_ERROR);
 	}
 
-	@PostMapping("/codes")
-	public ResponseEntity<String> postCode(
-			@AuthenticationPrincipal Jwt jwt, @RequestBody String json)
-		throws Exception {
-
-		JSONObject jsonObject = new JSONObject(json);
-
-		_linkedEmailService.sendCode(
-			jsonObject.optString("emailAddress"), _getUserId(jwt));
-
-		return new ResponseEntity<>(HttpStatus.OK);
-	}
-
 	@PostMapping
 	public ResponseEntity<String> postLinkedEmail(
 			@AuthenticationPrincipal Jwt jwt, @RequestBody String json)
@@ -90,11 +77,24 @@ public class LinkedEmailRestController extends BaseRestController {
 
 		JSONObject jsonObject = new JSONObject(json);
 
-		_linkedEmailService.verifyCode(
+		_linkedEmailService.addLinkedEmail(
 			jsonObject.optString("code"), jsonObject.optString("emailAddress"),
 			_getUserId(jwt));
 
 		return getLinkedEmails(jwt);
+	}
+
+	@PostMapping("/codes")
+	public ResponseEntity<String> postLinkedEmailCode(
+			@AuthenticationPrincipal Jwt jwt, @RequestBody String json)
+		throws Exception {
+
+		JSONObject jsonObject = new JSONObject(json);
+
+		_linkedEmailService.sendLinkedEmailCode(
+			jsonObject.optString("emailAddress"), _getUserId(jwt));
+
+		return new ResponseEntity<>(HttpStatus.OK);
 	}
 
 	private long _getUserId(Jwt jwt) {
