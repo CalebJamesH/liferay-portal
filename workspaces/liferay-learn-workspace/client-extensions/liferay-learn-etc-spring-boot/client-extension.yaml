@@ -20,6 +20,7 @@ liferay-learn-etc-spring-boot-oahs:
         -   c_p2s3module.everything
         -   c_p2s3examresult.everything
         -   c_p2s3examresultssynchronization.everything
+        -   c_p2s3publicprofile.everything
         -   c_p2s3quiz.everything
         -   c_p2s3quizanswer.everything.read
         -   c_p2s3quizquestion.everything.read
