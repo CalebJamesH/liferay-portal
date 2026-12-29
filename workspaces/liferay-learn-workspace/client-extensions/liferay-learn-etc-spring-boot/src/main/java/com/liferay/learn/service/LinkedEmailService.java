@@ -243,7 +243,7 @@ public class LinkedEmailService extends BaseService {
 	private JSONObject _getLatestLinkedEmailCodeJSONObject(
 		String emailAddress, long userId) {
 
-		Instant latestInstant = Instant.MIN;
+		Instant latestDateCreatedInstant = Instant.MIN;
 		JSONObject latestJSONObject = null;
 
 		JSONArray jsonArray = _getItemsJSONArray(
@@ -256,14 +256,14 @@ public class LinkedEmailService extends BaseService {
 		for (int i = 0; i < jsonArray.length(); i++) {
 			JSONObject jsonObject = jsonArray.getJSONObject(i);
 
-			Instant instant = Instant.parse(
+			Instant dateCreatedInstant = Instant.parse(
 				jsonObject.getString("dateCreated"));
 
-			if (!instant.isAfter(latestInstant)) {
+			if (!dateCreatedInstant.isAfter(latestDateCreatedInstant)) {
 				continue;
 			}
 
-			latestInstant = instant;
+			latestDateCreatedInstant = dateCreatedInstant;
 			latestJSONObject = jsonObject;
 		}
 
