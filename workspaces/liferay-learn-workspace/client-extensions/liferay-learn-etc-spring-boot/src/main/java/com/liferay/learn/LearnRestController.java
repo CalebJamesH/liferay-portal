@@ -198,7 +198,7 @@ public class LearnRestController extends BaseRestController {
 					).buildAndExpand(
 						StringBundler.concat(
 							"emailAddress in (",
-							_getEmailAddresses(
+							_getEmailAddressesFilterString(
 								GetterUtil.getLong(claims.get("sub"))),
 							") and result eq 'pass'")
 					).toUri())
@@ -309,7 +309,7 @@ public class LearnRestController extends BaseRestController {
 			"liferay-learn-etc-spring-boot-oahs");
 	}
 
-	private String _getEmailAddresses(long userId) {
+	private String _getEmailAddressesFilterString(long userId) {
 		List<String> emailAddresses = new ArrayList<>();
 
 		emailAddresses.add(_linkedEmailService.getEmailAddress(userId));
