@@ -3584,7 +3584,7 @@
 					"indexed": true,
 					"indexedAsKeyword": true,
 					"label": {
-						"en_US": "E-mail Address"
+						"en_US": "Email Address"
 					},
 					"localized": false,
 					"name": "emailAddress",
@@ -3680,7 +3680,7 @@
 					"indexed": true,
 					"indexedAsKeyword": true,
 					"label": {
-						"en_US": "E-mail Address"
+						"en_US": "Email Address"
 					},
 					"localized": false,
 					"name": "emailAddress",

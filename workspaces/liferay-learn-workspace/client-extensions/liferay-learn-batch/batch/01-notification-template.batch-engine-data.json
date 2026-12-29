@@ -12,7 +12,7 @@
 	"items": [
 		{
 			"body": {
-				"en_US": "<p>Hello,</p><p>Someone asked to link this email address to a Liferay Learn account, so that the Liferay certifications earned with it appear on their dashboard.</p><p>If it was you, enter this code on your dashboard. It expires in 15 minutes.</p><p style=\"font-size: 28px; letter-spacing: 4px;\"><strong>[%P2S3LINKEDEMAILCODE_CODE%]</strong></p><p>If it wasn't you, ignore this message. Nothing will be linked.</p>"
+				"en_US": "<p>Hello,</p><p>Someone asked to link this email address to a Liferay Learn account, so that the Liferay certifications earned with it appear on their dashboard.</p><p>If it was you, enter this code on your dashboard. It expires in 15 minutes.</p><p style=\"font-size: 28px; letter-spacing: 4px;\"><strong>[%P2S3LINKEDEMAILCODE_CODE%]</strong></p><p>If it was not you, ignore this message. Nothing will be linked.</p>"
 			},
 			"description": "",
 			"editorType": "richText",
