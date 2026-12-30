@@ -14,7 +14,6 @@ import java.util.Map;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -37,14 +36,6 @@ public class PublicProfileRestController extends BaseRestController {
 	public ResponseEntity<String> getMyPublicProfile(
 		@AuthenticationPrincipal Jwt jwt) {
 
-		if (!_publicProfileEnabled) {
-			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-		}
-
-		if (jwt == null) {
-			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-		}
-
 		JSONObject jsonObject = _publicProfileService.getSettingsJSONObject(
 			_getUserId(jwt));
 
@@ -55,10 +46,6 @@ public class PublicProfileRestController extends BaseRestController {
 	public ResponseEntity<String> getPublicProfile(
 		@AuthenticationPrincipal Jwt jwt,
 		@PathVariable String externalReferenceCode) {
-
-		if (!_publicProfileEnabled) {
-			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-		}
 
 		JSONObject jsonObject =
 			_publicProfileService.fetchPublicProfileJSONObject(
@@ -75,14 +62,6 @@ public class PublicProfileRestController extends BaseRestController {
 	public ResponseEntity<String> putMyPublicProfile(
 		@AuthenticationPrincipal Jwt jwt, @RequestBody String json) {
 
-		if (!_publicProfileEnabled) {
-			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-		}
-
-		if (jwt == null) {
-			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-		}
-
 		JSONObject jsonObject = _publicProfileService.updateSettings(
 			new JSONObject(json), _getUserId(jwt));
 
@@ -98,9 +77,6 @@ public class PublicProfileRestController extends BaseRestController {
 
 		return GetterUtil.getLong(claims.get("sub"));
 	}
-
-	@Value("${liferay.learn.public.profile.enabled:false}")
-	private boolean _publicProfileEnabled;
 
 	@Autowired
 	private PublicProfileService _publicProfileService;
